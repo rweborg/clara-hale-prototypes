@@ -87,7 +87,8 @@ const SOL = [["Clara found out her partner had been skimming from the bakery. Th
   ['They argued. Marcy shoved her. Clara hit her head on the rocks by the old boathouse. Marcy panicked, hid her, took the phone, and drove the Subaru to the trailhead with the seat jammed all the way forward.', 'seat'],
   ['Then she walked back into town along Route 9 at 10:40, right past a gas station camera. On Monday, Clara\'s phone came back on two blocks from Juniper Lane, where Marcy lives.', 'camera · ping']];
 
-const OBJ1 = {q: 'Did Clara drive her own car to the Copper Lake trailhead that night?', o: ['Yes. She drove there, then walked to the lake.', 'No. She walked up the lake path from the festival; someone else drove her car there later.', 'The car was towed there the next morning.'], a: 1};
+const OBJ1 = {q: 'Where did Clara go Saturday night, and did she drive there herself?',   // the same words Ortiz says in the handoff
+   o: ['Yes. She drove there, then walked to the lake.', 'No. She walked up the lake path from the festival; someone else drove her car there later.', 'The car was towed there the next morning.'], a: 1};
 
 const AU = {"voicemail": "assets/audio/voicemail.mp3", "marcy": "assets/audio/marcy.mp3", "daniel": "assets/audio/daniel.mp3", "jesse": "assets/audio/jesse.mp3", "reed": "assets/audio/reed.mp3", "dunn": "assets/audio/dunn.mp3", "ortiz/aha": "assets/audio/ortiz/aha.mp3", "ortiz/cold": "assets/audio/ortiz/cold.mp3", "ortiz/found": "assets/audio/ortiz/found.mp3", "ortiz/h1": "assets/audio/ortiz/h1.mp3", "ortiz/h2": "assets/audio/ortiz/h2.mp3", "ortiz/h3": "assets/audio/ortiz/h3.mp3", "ortiz/h4": "assets/audio/ortiz/h4.mp3", "ortiz/h5": "assets/audio/ortiz/h5.mp3", "ortiz/h6": "assets/audio/ortiz/h6.mp3", "ortiz/h7": "assets/audio/ortiz/h7.mp3", "ortiz/obj1_right": "assets/audio/ortiz/obj1_right.mp3", "ortiz/obj1_wrong": "assets/audio/ortiz/obj1_wrong.mp3", "ortiz/push_drove": "assets/audio/ortiz/push_drove.mp3", "ortiz/push_how": "assets/audio/ortiz/push_how.mp3", "ortiz/push_proof": "assets/audio/ortiz/push_proof.mp3", "ortiz/push_who": "assets/audio/ortiz/push_who.mp3", "ortiz/push_why": "assets/audio/ortiz/push_why.mp3", "ortiz/softfail": "assets/audio/ortiz/softfail.mp3", "ortiz/sol1": "assets/audio/ortiz/sol1.mp3", "ortiz/sol2": "assets/audio/ortiz/sol2.mp3", "ortiz/sol3": "assets/audio/ortiz/sol3.mp3", "ortiz/sol4": "assets/audio/ortiz/sol4.mp3", "ortiz/sol5": "assets/audio/ortiz/sol5.mp3", "ortiz/welcome": "assets/audio/ortiz/welcome.mp3"};
 
@@ -146,7 +147,7 @@ function steps(G) { const b = G.S.beat;
     if (photo && G.pulledFrom('folder') < 5) return tip('Pin a photo to the board', G.IT[photo].n + '.', 'Pin ' + G.IT[photo].n.replace(/^Photo: /, '') + ' on the board.', {btn: 'Open the folder', pulse: 'folder', go: () => G.openFolder('folder')});
     const place = ['festival', 'trailhead', 'dock', 'news'].find(id => !G.S.pulled[id]);
     if (place && G.pulledFrom('folder') < 5) return tip('Take out one more piece', G.IT[place].n + '.', 'One more piece out of the folder, then you can answer.', {btn: 'Open the folder', pulse: 'folder', go: () => G.openFolder('folder')});
-    return tip('Answer Objective 1', G.OBJ1.q, 'You have enough to answer. Did Clara drive?', {btn: 'Answer it', go: G.openObj}); }
+    return tip('Answer Objective 1', G.OBJ1.q, 'You have enough to answer. Did Clara drive?', {btn: 'Pick an answer', go: G.openObj}); }
   if (b === 'envA') {
     if (G.S.env.A === 'ready') return tip('Open Envelope A', 'You solved Objective 1. Tear it open.', 'Envelope A is ready. Tear it open.', {btn: 'Tear it open', pulse: 'env', go: () => G.openEnv('A')});
     const nxt = G.nextReviewId('envA');
@@ -276,7 +277,8 @@ const COPY = {
     "next": "Next ▸",
     "skip": "Skip",
     "start": "Start investigating →",
-    "objective": "Objective 1 of 3 · Where did Clara go, and did she drive?",
+    "objective": "Objective 1 of 3 · Where did Clara go, and did she drive? You answer by picking one option.",
+    "boardNudge": "Strings help you think it through. Objective 1 is answered by picking an option in Ortiz's card.",
     "objectiveNote": "Objective 1: where did Clara go? Did she drive?",
     "toast": "The folder is closed on your desk. Open it. Briefing first.",
     "lines": [
@@ -349,7 +351,7 @@ const DOCS = {
   "briefing": {
     "img": "instructions",
     "title": "Case briefing",
-    "html": "From Det. Sam Ortiz. <b>Objective 1:</b> Where did Clara go Saturday night, and did she drive there herself?",
+    "html": "From Det. Sam Ortiz. <b>Objective 1:</b> Where did Clara go Saturday night, and did she drive there herself? When you think you know, pick your answer from Ortiz's card. A wrong pick just gets you a hint.",
     "face": "p_ortiz",
     "note": "Objective 1: where did Clara go? Did she drive?"
   },

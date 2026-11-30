@@ -589,14 +589,14 @@ function folderFly(o, label) {
   const place = r => ({left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'});
   const cover = fly.querySelector('.ff-cover');
   box.style.opacity = '0'; box.style.animation = 'none'; (o.querySelector('.back') || {style: {}}).style.opacity = '0'; document.body.classList.add('folder-out');
-  const reveal = () => { box.animate([{opacity: 0}, {opacity: 1}], {duration: 160, fill: 'forwards'}).onfinish = () => { box.style.opacity = ''; };
-    (o.querySelector('.back') || {style: {}}).style.opacity = ''; fly.animate([{opacity: 1}, {opacity: 0}], {duration: 160, fill: 'forwards'}).onfinish = () => fly.remove(); };
-  const lift = fly.animate([place(from), place(shut)], {duration: 380, easing: ease, fill: 'forwards'});
-  fly.querySelector('.ff-photo').animate([{opacity: 1}, {opacity: 1, offset: .25}, {opacity: 0}], {duration: 380, fill: 'forwards'});
-  fly.querySelector('.ff-cover').animate([{opacity: 0}, {opacity: 1, offset: .6}, {opacity: 1}], {duration: 380, fill: 'forwards'});
+  const reveal = () => { box.animate([{opacity: 0}, {opacity: 1}], {duration: 120, fill: 'forwards'}).onfinish = () => { box.style.opacity = ''; };
+    (o.querySelector('.back') || {style: {}}).style.opacity = ''; fly.animate([{opacity: 1}, {opacity: 0}], {duration: 120, fill: 'forwards'}).onfinish = () => fly.remove(); };
+  const lift = fly.animate([place(from), place(shut)], {duration: 260, easing: ease, fill: 'forwards'});
+  fly.querySelector('.ff-photo').animate([{opacity: 1}, {opacity: 1, offset: .25}, {opacity: 0}], {duration: 260, fill: 'forwards'});
+  fly.querySelector('.ff-cover').animate([{opacity: 0}, {opacity: 1, offset: .6}, {opacity: 1}], {duration: 260, fill: 'forwards'});
   lift.onfinish = () => { if (!hinge) return reveal();
     Object.assign(fly.style, place(shut)); lift.cancel();
-    const swing = {duration: 460, easing: 'cubic-bezier(.4,.1,.25,1)', fill: 'forwards'};
+    const swing = {duration: 340, easing: 'cubic-bezier(.4,.1,.25,1)', fill: 'forwards'};
     fly.querySelector('.ff-label').animate([{opacity: 1}, {opacity: 1, offset: .5}, {opacity: 0, offset: .5}, {opacity: 0}], swing);   /* the label is on the outside of the cover */
     cover.animate([{transform: 'rotateY(0deg)'}, {transform: 'rotateY(-180deg)'}], swing).onfinish = reveal; };
   SFX.paper();
@@ -608,16 +608,16 @@ function folderFly(o, label) {
     const f2 = document.createElement('div'); f2.className = 'foldfly' + (hinge ? '' : ' flat');
     f2.innerHTML = fly.innerHTML; document.body.appendChild(f2); Object.assign(f2.style, place(sh));
     const c2 = f2.querySelector('.ff-cover'); if (hinge) c2.style.transform = 'rotateY(-180deg)';
-    box.animate([{opacity: 1}, {opacity: 0}], {duration: 140, fill: 'forwards'}); (o.querySelector('.back') || {style: {}}).style.opacity = '0';
+    box.animate([{opacity: 1}, {opacity: 0}], {duration: 110, fill: 'forwards'}); (o.querySelector('.back') || {style: {}}).style.opacity = '0';
     const p2 = f2.querySelector('.ff-photo'); p2.style.opacity = '0';
     const home = () => { const end = back.getBoundingClientRect();
-      p2.animate([{opacity: 0}, {opacity: 0, offset: .4}, {opacity: 1}], {duration: 380, fill: 'forwards'});
-      c2.animate([{opacity: 1}, {opacity: 1, offset: .4}, {opacity: 0}], {duration: 380, fill: 'forwards'});
-      f2.querySelector('.ff-in').animate([{opacity: 1}, {opacity: 0}], {duration: 200, fill: 'forwards'});
-      f2.animate([place(sh), place(end.width ? end : from)], {duration: 380, easing: ease, fill: 'forwards'}).onfinish = () => { done(); document.body.classList.remove('folder-out'); requestAnimationFrame(() => f2.remove()); }; };
+      p2.animate([{opacity: 0}, {opacity: 0, offset: .4}, {opacity: 1}], {duration: 260, fill: 'forwards'});
+      c2.animate([{opacity: 1}, {opacity: 1, offset: .4}, {opacity: 0}], {duration: 260, fill: 'forwards'});
+      f2.querySelector('.ff-in').animate([{opacity: 1}, {opacity: 0}], {duration: 150, fill: 'forwards'});
+      f2.animate([place(sh), place(end.width ? end : from)], {duration: 260, easing: ease, fill: 'forwards'}).onfinish = () => { done(); document.body.classList.remove('folder-out'); requestAnimationFrame(() => f2.remove()); }; };
     SFX.paper();
     if (!hinge) return home();
-    const swing2 = {duration: 420, easing: 'cubic-bezier(.4,.1,.25,1)', fill: 'forwards'};
+    const swing2 = {duration: 320, easing: 'cubic-bezier(.4,.1,.25,1)', fill: 'forwards'};
     f2.querySelector('.ff-label').animate([{opacity: 0}, {opacity: 0, offset: .5}, {opacity: 1, offset: .5}, {opacity: 1}], swing2);
     c2.animate([{transform: 'rotateY(-180deg)'}, {transform: 'rotateY(0deg)'}], swing2).onfinish = home; };
 }
@@ -732,6 +732,7 @@ function pinTap(id) { S.strSel = null; if (!S.connect) { S.connect = true; S.sel
     return aha(a, b);
   }
   if (!tied && !S.real) S.wrongStrings = (S.wrongStrings || 0) + 1;
+  if (!tied && S.beat === 'build' && !S.obj1 && !S.boardNudged && (COPY.handoff || {}).boardNudge) { S.boardNudged = true; renderBoard(); return toast(esc(DET) + ': ' + esc(COPY.handoff.boardNudge), 5200); }
   const near = (BT.near || []).find(n => [...n.pair].sort().join('+') === pair);
   if (near && !S.real) { renderBoard(); return toast(near.hint || '', 3200); }
   renderBoard(); toast(tied ? 'Those two are already tied.' : `String tied. ${finger() ? 'Tap' : 'Click'} that red thread to remove it.`, tied ? 1800 : 2800); }
@@ -825,9 +826,10 @@ function renderSide() { const ns = nextStep(); const a = amb(), ph = AMB[a];
   const tot = Object.values(SRC).reduce((n, a) => n + a.length, 0), got = Object.keys(S.pulled).length;
   // Objectives are the one progress unit: a breakthrough is the moment an objective is solved, not a second counter.
   const ob = [S.obj1, S.real, S.solved];
-  $('#prog').innerHTML = `<h5>Case progress</h5><div class="r">Objectives <span class="envs">${ob.map((o, i) => `<span class="ob ${o ? 'done' : ''}">${o ? '✓' : i + 1}</span>`).join('')}</span></div>
+  $('#prog').innerHTML = `<h5>Case progress</h5><div class="r">Objectives <span class="envs">${ob.map((o, i) => i === 0 && !o && S.beat === 'build' ? `<button type="button" class="ob open" id="obj1b" title="Answer Objective 1">1 · Answer</button>` : `<span class="ob ${o ? 'done' : ''}">${o ? '✓' : i + 1}</span>`).join('')}</span></div>
     <div class="r">Envelopes <span class="envs">${'ABC'.split('').map(L => `<span class="env-${L} ${S.env[L]}">${L}${S.env[L] === 'sealed' || S.env[L] === 'hidden' ? icon('lock') : ''}</span>`).join('')}</span></div>
     ${HELP.evidenceCount ? `<div class="r">Evidence out <span class="bar"><i style="width:${got / tot * 100}%"></i></span><b>${got}/${tot}</b></div>` : ''}${S.beat === 'accuse' || S.tries ? `<div class="r">Report attempts left <b>${REPORT_TRIES - S.tries}</b></div>` : ''}`;
+  const o1 = $('#obj1b'); if (o1) o1.onclick = openObj;
   $('#notelist').innerHTML = S.notes.map(n => `<li class="${n.cls}${n.isnew ? ' new' : ''}">${esc(n.t)}</li>`).join('') || '<li style="opacity:.5">(nothing yet)</li>'; S.notes.forEach(n => n.isnew = false);
   const bi = BEATS.findIndex(x => x[0] === S.beat);
   // Players see progress here, not a menu: only dev mode can click a beat and jump to it.

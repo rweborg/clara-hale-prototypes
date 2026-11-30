@@ -102,7 +102,7 @@ Labels are a small paper card (sheet white, hairline border, 3px corner, 13px te
 
 ### Folder open and close
 
-Clicking the desk folder lifts it to the middle of the screen while the desk photo cross-fades into a manila cover with the case label, then the cover swings open on the spine (about 0.85 s) and the open folder takes over. Putting it back plays it in reverse and the folder settles into its spot on the desk. Phones get a plain grow and shrink; reduced motion gets none. A new overlay opened mid-animation always wins (`ov()` tracks which opening owns `#ov`). See `folderFly()` in `player.js`.
+Clicking the desk folder lifts it to the middle of the screen while the desk photo cross-fades into a manila cover with the case label, then the cover swings open on the spine (about 0.6 s) and the open folder takes over. Putting it back plays it in reverse and the folder settles into its spot on the desk. Phones get a plain grow and shrink; reduced motion gets none. A new overlay opened mid-animation always wins (`ov()` tracks which opening owns `#ov`). See `folderFly()` in `player.js`.
 
 ### Button roles
 

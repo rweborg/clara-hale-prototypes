@@ -176,6 +176,16 @@ export function createApp(config = loadConfig()) {
   // knows this response came from the platform. Static file servers (and the
   // smoke suite) do not inject it, so they never call the API.
   const indexPath = path.join(config.staticRoot, 'index.html');
+  // ?preview=1 walks every beat of the case, so on the server it is for admins only. Anyone else is sent to
+  // the same page without it. (Opening the game from a local static server still allows preview for development.)
+  const gatePreview = wrap(async (req, res, next) => {
+    if (req.query.preview === undefined) return next();
+    const user = await loadUser(req, config).catch(() => null);
+    if (user && config.adminEmails.includes(user.email)) return next();
+    const url = new URL(req.originalUrl, 'http://x');
+    url.searchParams.delete('preview');
+    return res.redirect(302, url.pathname + (url.search || '') + url.hash);
+  });
   const sendGame = (req, res, next) => {
     fs.readFile(indexPath, 'utf8', (err, html) => {
       if (err) return next();
@@ -186,8 +196,8 @@ export function createApp(config = loadConfig()) {
       res.type('html').send(html);
     });
   };
-  app.get('/', sendGame);
-  app.get('/index.html', sendGame);
+  app.get('/', gatePreview, sendGame);
+  app.get('/index.html', gatePreview, sendGame);
 
   app.use((req, res, next) => {
     if (req.path.startsWith('/server') || req.path.startsWith('/_build') || req.path.includes('..')) {

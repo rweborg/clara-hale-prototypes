@@ -192,6 +192,24 @@ describe('auth', { concurrency: 1 }, () => {
     assert.equal(typeof allowed.json.users, 'number');
   });
 
+  it('keeps the preview scrubber for admins only', async () => {
+    const anon = await call(started.base, jar(), 'GET', '/?preview=1&case=clara-hale#accuse', null, { accept: 'text/html' });
+    assert.equal(anon.status, 302);
+    assert.equal(anon.headers.get('location'), '/?case=clara-hale');
+    const player = jar();
+    await signIn(started.base, player, 'player@example.com');
+    const denied = await call(started.base, player, 'GET', '/index.html?preview=1', null, { accept: 'text/html' });
+    assert.equal(denied.status, 302);
+    assert.equal(denied.headers.get('location'), '/index.html');
+    const owner = jar();
+    await signIn(started.base, owner, 'owner@nextsteps.fun');
+    const allowed = await call(started.base, owner, 'GET', '/?preview=1', null, { accept: 'text/html' });
+    assert.equal(allowed.status, 200);
+    assert.ok(allowed.text.includes('id="pv"'));
+    const plain = await call(started.base, jar(), 'GET', '/', null, { accept: 'text/html' });
+    assert.equal(plain.status, 200);
+  });
+
   it('library and desk panel use the same unavailable-email sentence', () => {
     const here = path.dirname(fileURLToPath(import.meta.url));
     const sentence = "Sign-in by email isn't available yet. You can keep playing — your progress is saved on this device.";

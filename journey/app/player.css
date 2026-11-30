@@ -504,3 +504,5 @@ button .ico,.btn .ico,.btn2 .ico{margin-right:.45em}
 .foldfly .ff-back{transform:rotateY(180deg) translateZ(1px);background:linear-gradient(90deg,var(--ds-manila-1),var(--ds-manila-0));box-shadow:inset -10px 0 18px rgba(80,52,24,.18)}
 .foldfly.flat .ff-in{display:none}
 body.folder-out #spr img[data-hot="folder"]{opacity:0}
+.envs button.ob.open{flex:1.6;border:none;border-radius:8px;padding:6px 0;font:700 var(--ds-fs-small) var(--ds-font-ui);background:var(--ds-gold);color:var(--ds-ink);cursor:pointer}
+.envs button.ob.open:hover{filter:brightness(1.05)}
