@@ -41,20 +41,21 @@ const IT = {
   seat: {n: 'Sticky: driver seat pulled forward', th: 'sticky-seat', dest: 'board'},
   camera: {n: 'Gas-N-Go camera still, 10:40 PM', th: 'camera_still', face: 'p_marcy', dest: 'board'},
   lantern: {n: 'Smashed lantern, booth 14', th: 'lantern', dest: 'board'},
-  ping: {n: "Phone ping record: Clara's phone", th: 'ping-record', big: 'ping_big', dest: 'board'}};
+  ping: {n: "Phone ping record: Clara's phone", th: 'ping-record', big: 'ping_big', dest: 'board'},
+  vendors: {n: 'Festival vendor sheet', th: 'vendor-sheet', big: 'vendor_big', dest: 'board'}};
 
-const SRC = {folder: ['briefing', 'voicemail', 'clara', 'news', 'daniel', 'dtape', 'dock', 'trailhead', 'festival', 'rtape', 'report', 'utape', 'bag', 'map', 'jtape'], envA: ['marcytape', 'marcy', 'seat', 'camera', 'lantern'], envB: ['ping']};
+// Marcy is interviewed in the folder like everyone else; the envelopes hold evidence that tells the suspects apart.
+const SRC = {folder: ['briefing', 'voicemail', 'clara', 'news', 'daniel', 'dtape', 'marcytape', 'marcy', 'dock', 'trailhead', 'festival', 'vendors', 'rtape', 'report', 'utape', 'bag', 'map', 'jtape'], envA: ['seat', 'camera', 'lantern'], envB: ['ping']};
 
 // Suggested review order. A nudge, not a lock. Same items as SRC, grouped the way Ortiz would hand them over.
 const REVIEW = {
   folder: [
     {g: '1 · Read this first', ids: ['briefing']},
-    {g: '2 · Interviews', ids: ['voicemail', 'dtape', 'rtape', 'utape', 'jtape']},
-    {g: '3 · Photos', ids: ['clara', 'daniel', 'news', 'dock']},
-    {g: '4 · Places and papers', ids: ['festival', 'trailhead', 'report', 'map', 'bag']}],
+    {g: '2 · Interviews', ids: ['voicemail', 'dtape', 'marcytape', 'jtape', 'rtape', 'utape']},
+    {g: '3 · Photos', ids: ['clara', 'daniel', 'marcy', 'news', 'dock']},
+    {g: '4 · Places and papers', ids: ['festival', 'vendors', 'trailhead', 'report', 'map', 'bag']}],
   envA: [
-    {g: '1 · Her interview', ids: ['marcytape']},
-    {g: '2 · Photos, then the rest', ids: ['marcy', 'camera', 'seat', 'lantern']}],
+    {g: '1 · The car, a camera, the lake path', ids: ['seat', 'camera', 'lantern']}],
   envB: [{g: '1 · The phone record', ids: ['ping']}]};
 
 const FACE = {voicemail: 'p_clara', daniel: 'p_daniel', reed: 'p_reed', dunn: 'p_dunn', jesse: 'p_jesse', marcy: 'p_marcy'};
@@ -65,21 +66,20 @@ const CARDS = {camera: ['GAS-N-GO · CAMERA 2', 'Sat 10:40 PM, Route 9. A short 
 
 // board layout: [center x, top y, width, label, labelClass]
 const BP = {clara: [640, 60, 120, 'Clara Hale · MISSING', 'x'], daniel: [385, 85, 95, 'Daniel Hale · husband'], marcy: [900, 85, 95, 'Marcy Tolliver · partner'],
-  festival: [235, 330, 190, 'Harvest Festival'], trailhead: [1050, 330, 190, 'Copper Lake trailhead'], dock: [480, 340, 160, "Daniel at the dock, 3:52 PM"],
+  festival: [295, 330, 160, 'Harvest Festival'], trailhead: [1050, 330, 190, 'Copper Lake trailhead'], dock: [480, 340, 160, "Daniel at the dock, 3:52 PM"],
   report: [140, 520, 135, 'Police report: the car'], map: [640, 450, 280, 'Map of Pine Hollow'], seat: [810, 330, 110, 'Seat pulled forward'],
-  camera: [1095, 575, 190, 'Gas-N-Go camera'], lantern: [365, 600, 175, 'Lantern from booth 14'], ping: [880, 615, 175, 'Phone ping'], news: [1170, 60, 120, 'Newspaper']};
+  camera: [1095, 575, 190, 'Gas-N-Go camera'], lantern: [365, 600, 175, 'Lantern from booth 14'], ping: [880, 615, 175, 'Phone ping'], news: [1170, 60, 120, 'Newspaper'], vendors: [125, 290, 105, 'Vendor sheet']};
 
 const SUS = [['daniel', 'Daniel Hale'], ['jesse', 'Jesse Cole'], ['reed', 'Pastor Reed'], ['dunn', 'Deputy Dunn'], ['marcy', 'Marcy Tolliver']];
 
 const REPORT = [
-  {k: 'who', l: 'Who is responsible for what happened to Clara?', o: SUS, a: 'marcy', push: "Daniel's boot print is from four o'clock. He's six-three. Look at that seat again."},
-  {k: 'why', l: 'Why?', o: [['divorce', 'Revenge over the divorce and the bakery'], ['embezzle', 'Clara found the skimming and was going to the sheriff Monday'], ['record', "To keep a sealed record buried"], ['romance', 'Jealousy over an old romance']], a: 'embezzle', push: 'Listen to what Clara told Ruth at 9:12. Money. Not the house.'},
-  {k: 'how', l: 'What happened on the lake path?', o: [['ambush', 'A planned ambush, then the body was dumped in the lake'], ['shove', 'An argument, a shove, she hit her head on the rocks; hidden in the boathouse'], ['drive', 'She was driven out of town and left']], a: 'shove', push: 'Somebody mentioned the rocks by the boathouse before anyone told them. Who?'},
-  {k: 'drove', l: "Who drove Clara's car to the trailhead?", o: SUS, a: 'marcy', push: 'Clara is five-ten. Whoever drove that car needed the seat all the way up.'}];
+  {k: 'who', l: 'Who is responsible for what happened to Clara?', o: SUS, a: 'marcy', push: "Daniel's print was made before five, while he was fishing. Who could reach the pedals with that seat again."},
+  {k: 'why', l: 'Why?', o: [['divorce', 'Revenge over the divorce and the bakery'], ['embezzle', 'Clara found money missing from the bakery and was about to act on it'], ['record', "To keep a sealed record buried"], ['romance', 'Jealousy over an old romance']], a: 'embezzle', push: 'Listen to what Clara told Ruth at 9:12. Ledger pages and deposits. Money, not the house.'},
+  {k: 'how', l: 'What happened on the lake path?', o: [['ambush', 'A planned ambush, then the body was dumped in the lake'], ['shove', 'An argument, a shove, she hit her head on the rocks; hidden in the boathouse'], ['drive', 'She was driven out of town and left']], a: 'shove', push: 'Somebody brought up the rocks by the boathouse before anyone told them. Who?'}];
 
 const RECS = [['voicemail', 'voicemail'], ['daniel', 'dtape'], ['reed', 'rtape'], ['dunn', 'utape'], ['jesse', 'jtape'], ['marcy', 'marcytape']];
 
-const PROOF_OK = ['seat', 'lantern', 'camera', 'ping', 'voicemail'];
+const PROOF_OK = ['seat', 'lantern', 'camera', 'ping', 'voicemail', 'vendors'];
 
 const SOL = [["Clara found out her partner had been skimming from the bakery. The September and October ledger pages were torn out.", 'ledger'],
   ['At the festival, Clara told Marcy she was going to the sheriff on Monday. "You\'ll ruin me." That is what the pastor heard.', 'voicemail'],
@@ -94,15 +94,15 @@ const AU = {"voicemail": "assets/audio/voicemail.mp3", "marcy": "assets/audio/ma
 
 const PV_NOTES = [
   ['Objective 1: where did Clara go? Did she drive?', ''],
-  ['9:12 PM: Clara is ON FOOT on the lake path', ''],
+  ["Voicemail 9:12 PM: \u201cI'm up on the lake path.\u201d", ''],
   ['Clara walked. Someone else drove her car.', 'ink'],
-  ['Envelope A: Marcy tape, lantern, seat, camera', ''],
+  ["Envelope A: the driver's seat, a gas station camera, a lantern", ''],
   ["Seat forward + Marcy 5\u20322\u2033 \u2192 MARCY drove the car", 'aha ink'],
   ['Phone ping: Monday, 2 blocks from Juniper Lane', '']];
 
 const MID = {viewed: {briefing: 1}, played: {voicemail: 1}, strings: [['clara', 'festival', false]]};
 
-const TR = {"voicemail":[{"sp":"CLARA","t":0.0,"e":6.88,"tag":"breathless, walking, slightly shaky","x":"Ruth, it's Clara. Sorry, I know it's late, it's Saturday. I'm up on the lake path. I needed air."},{"sp":"CLARA","t":7.38,"e":20.5,"tag":"urgent, lowered","x":"Listen. Forget the house stuff for a second. This isn't about Daniel. The ledger pages are gone. September, October. Just torn out. And the deposits don't match the register tapes. Not by a little."},{"sp":"CLARA","t":21.0,"e":33.16,"tag":"upset, voice tight","x":"I told her tonight. I told her I'm going to the sheriff on Monday. She cried. She said she'd pay it back. Six years, Ruth. I'd have given her the money if she'd just asked."},{"sp":"CLARA","t":33.66,"e":42.14,"tag":"steadying, firm","x":"But I can't. I can't let her keep doing this. Call me back first thing. I need to know what this does to the partnership agreement before I"},{"sp":"CLARA","t":42.64,"e":44.88,"tag":"pause, turning, uneasy","x":"...Hello? Is someone there?"},{"sp":"CLARA","t":45.38,"e":49.78,"tag":"nervous half-laugh, relieved","x":"It's just a lantern. Okay. Call me back, Ruth."}],"marcy":[{"sp":"ORTIZ","t":0.0,"e":2.88,"tag":"steady","x":"Ms. Tolliver. Have a seat."},{"sp":"MARCY","t":3.38,"e":15.86,"tag":"nervous, bright, over-talking","x":"Oh, thank you, yes. Sorry, I'm a mess, I haven't slept. I brought scones, they're with the lady at the front desk. Lemon poppyseed. Clara's recipe, actually, it's it's her recipe. Sorry."},{"sp":"ORTIZ","t":16.36,"e":19.72,"tag":"even","x":"That's kind of you. You and Clara are partners."},{"sp":"MARCY","t":20.22,"e":34.54,"tag":"rapid","x":"Six years. Forty-sixty, her sixty. I do the front, the ordering, the register, the people stuff. Clara's the genius. Clara does the books. I don't even, I'm hopeless with numbers, ask anybody."},{"sp":"ORTIZ","t":35.04,"e":36.88,"tag":"neutral","x":"Tell me about Saturday."},{"sp":"MARCY","t":37.38,"e":57.38,"tag":"chattering","x":"Big day. Biggest day of the year for us. Booth fourteen. I sold out of cider donuts by seven, it was amazing, actually. Jesse was there until, oh, I sent him home early, he looked tired, poor kid. Clara came by around eight-thirty? She was fine. Totally fine. We talked about Christmas orders."},{"sp":"ORTIZ","t":57.88,"e":59.16,"tag":"dry","x":"Christmas orders."},{"sp":"MARCY","t":59.66,"e":64.86,"tag":"laughs nervously","x":"Yule logs. She wanted to do yule logs this year."}],"daniel":[{"sp":"ORTIZ","t":0.0,"e":2.32,"tag":"steady","x":"Daniel Hale. Thanks for coming in."},{"sp":"DANIEL","t":2.82,"e":7.14,"tag":"curt, defensive","x":"Did I have a choice? Your people were on my porch at seven in the morning."},{"sp":"ORTIZ","t":7.64,"e":14.84,"tag":"even","x":"You had a choice. You chose to come. I appreciate it. Your wife has been missing since Saturday night."},{"sp":"DANIEL","t":15.34,"e":20.06,"tag":"bitter","x":"Soon-to-be ex-wife. Go ahead and say it. Everybody else in this town does."},{"sp":"ORTIZ","t":20.56,"e":22.4,"tag":"neutral","x":"Tell me about the divorce."},{"sp":"DANIEL","t":22.9,"e":38.02,"tag":"sighs heavily","x":"It's a divorce. Two people who used to like each other, fighting over the one thing they built. The bakery. My name's on that sign, Detective. I put up half the down payment. I laid the brick around those ovens with my own hands."},{"sp":"ORTIZ","t":38.52,"e":40.44,"tag":"probing","x":"And Clara wanted to keep it."},{"sp":"DANIEL","t":40.94,"e":47.1,"tag":"sharp","x":"Clara wanted to keep everything. Her lawyer, Ruth Kessler, sends me letters with words in them I have to look up."}],"jesse":[{"sp":"ORTIZ","t":0.0,"e":2.64,"tag":"gentle but steady","x":"Jesse. You want some water?"},{"sp":"JESSE","t":3.14,"e":7.62,"tag":"nervous, mumbling","x":"No. I'm good. Am I under arrest?"},{"sp":"ORTIZ","t":8.12,"e":15.88,"tag":"even","x":"No. You're here because you work for Clara, and you left town the night she disappeared. Your cousin's place in Missoula. Two days."},{"sp":"JESSE","t":16.38,"e":18.7,"tag":"defensive, fast","x":"I came back. I came back on my own."},{"sp":"ORTIZ","t":19.2,"e":20.88,"tag":"calm","x":"You did. Why'd you leave?"},{"sp":"JESSE","t":21.38,"e":24.26,"tag":"long pause","x":"...You already know why."},{"sp":"ORTIZ","t":24.76,"e":26.28,"tag":"patient","x":"Tell me anyway."},{"sp":"JESSE","t":26.78,"e":48.62,"tag":"quietly","x":"I've got a record. Juvie. It's sealed, but it's Pine Hollow. Sealed means everybody knows and nobody says. I took a car when I was fifteen. A car. And then Clara's car shows up at the lake with the keys in it? Who do you think Deputy Dunn knocks on first?"}],"reed":[{"sp":"ORTIZ","t":0.0,"e":2.4,"tag":"steady","x":"Pastor Reed. Thank you for your time."},{"sp":"REED","t":2.9,"e":9.46,"tag":"warm, calm","x":"Of course, Detective. Whatever helps bring Clara home. The whole congregation is praying."},{"sp":"ORTIZ","t":9.96,"e":11.72,"tag":"neutral","x":"You were at the festival Saturday."},{"sp":"REED","t":12.22,"e":21.82,"tag":"pleasant","x":"The church runs the pie table every year. Booth two, by the entrance. I'm there from four until close. More or less."},{"sp":"ORTIZ","t":22.32,"e":23.84,"tag":"dry","x":"More or less."},{"sp":"REED","t":24.34,"e":31.22,"tag":"gentle laugh","x":"I wander. A pastor at a festival is half pie-seller, half confessor."},{"sp":"ORTIZ","t":31.72,"e":34.84,"tag":"probing","x":"You told the sheriff's office you saw Clara arguing that evening."},{"sp":"REED","t":35.34,"e":41.74,"tag":"measured","x":"I did. Around nine, near the bakery booth. Clara and Marcy Tolliver."}],"dunn":[{"sp":"ORTIZ","t":0.0,"e":1.36,"tag":"steady","x":"Deputy Dunn."},{"sp":"DUNN","t":1.86,"e":8.26,"tag":"bored, drawling","x":"Detective. Helena sent you all the way up here for a lady who probably drove off to clear her head."},{"sp":"ORTIZ","t":8.76,"e":11.8,"tag":"even","x":"Her car's at the trailhead. She didn't drive anywhere."},{"sp":"DUNN","t":12.3,"e":17.5,"tag":"shrugs","x":"So she walked. People walk. The lake loop's six miles."},{"sp":"ORTIZ","t":18.0,"e":20.08,"tag":"flat","x":"It's been three days."},{"sp":"DUNN","t":20.58,"e":21.46,"tag":"dismissive","x":"Yeah, yeah."},{"sp":"ORTIZ","t":21.96,"e":24.04,"tag":"neutral","x":"You were first on scene Sunday morning."},{"sp":"DUNN","t":24.54,"e":34.06,"tag":"reciting, bored","x":"Seven-ish. Jogger called it in. Keys in the ignition, doors unlocked, no phone. Ran the plate, it came back to Clara."}],"marcy_more":[{"sp":"ORTIZ","tag":"probing","x":"Pastor Reed heard you two arguing near nine. He heard you say, \"You'll ruin me.\""},{"sp":"MARCY","tag":"too quick","x":"Oh, that! No, that was about the yule logs. Clara wanted to order the good chocolate, the Belgian, and I said, \"Clara, you'll ruin me,\" like a joke, you know..."},{"sp":"ORTIZ","tag":"pause","x":"What time did you leave the festival?"},{"sp":"MARCY","tag":"confident","x":"Nine-thirty. I packed up and drove straight home. Watched a cooking show and fell asleep on the couch."},{"sp":"ORTIZ","tag":"calm","x":"Your Corolla was still in the festival lot at six Sunday morning. It's in the cleanup crew's photos."},{"sp":"MARCY","tag":"flustered","x":"Oh. Right, I... I'd had a cider. I didn't want to drive, so I walked. I walked home."},{"sp":"ORTIZ","tag":"","x":"…"},{"sp":"ORTIZ","tag":"casual","x":"How tall are you, Ms. Tolliver?","key":"height"},{"sp":"MARCY","tag":"thrown","x":"What? Five-two. Five-two and a half. Why does that...","key":"height","save":"Marcy is 5′2″"}]};
+const TR = {"voicemail": [{"sp": "CLARA", "t": 0.0, "e": 6.88, "tag": "breathless, walking, slightly shaky", "x": "Ruth, it's Clara. Sorry, I know it's late, it's Saturday. I'm up on the lake path. I needed air."}, {"sp": "CLARA", "t": 7.37, "e": 14.14, "tag": "urgent, lowered", "x": "The ledger pages are gone. September, October. Just torn out. And the deposits don't match the register tapes. Not by a little."}, {"sp": "CLARA", "t": 14.81, "e": 19.44, "tag": "steadying, firm", "x": "Call me back first thing. I need to know what this does to the partnership agreement before I"}, {"sp": "CLARA", "t": 20.0, "e": 22.18, "tag": "pause, turning, uneasy", "x": "...Hello? Is someone there?"}, {"sp": "CLARA", "t": 22.68, "e": 27.1, "tag": "nervous half-laugh, relieved", "x": "It's just a lantern. Okay. Call me back, Ruth."}], "marcy": [{"sp": "ORTIZ", "t": 0.0, "e": 2.88, "tag": "steady", "x": "Ms. Tolliver. Have a seat."}, {"sp": "MARCY", "t": 3.38, "e": 15.86, "tag": "nervous, bright, over-talking", "x": "Oh, thank you, yes. Sorry, I'm a mess, I haven't slept. I brought scones, they're with the lady at the front desk. Lemon poppyseed. Clara's recipe, actually, it's it's her recipe. Sorry."}, {"sp": "ORTIZ", "t": 16.36, "e": 19.72, "tag": "even", "x": "That's kind of you. You and Clara are partners."}, {"sp": "MARCY", "t": 20.22, "e": 34.54, "tag": "rapid", "x": "Six years. Forty-sixty, her sixty. I do the front, the ordering, the register, the people stuff. Clara's the genius. Clara does the books. I don't even, I'm hopeless with numbers, ask anybody."}, {"sp": "ORTIZ", "t": 35.04, "e": 36.88, "tag": "neutral", "x": "Tell me about Saturday."}, {"sp": "MARCY", "t": 37.38, "e": 57.38, "tag": "chattering", "x": "Big day. Biggest day of the year for us. Booth fourteen. I sold out of cider donuts by seven, it was amazing, actually. Jesse was there until, oh, I sent him home early, he looked tired, poor kid. Clara came by around eight-thirty? She was fine. Totally fine. We talked about Christmas orders."}, {"sp": "ORTIZ", "t": 57.88, "e": 59.16, "tag": "dry", "x": "Christmas orders."}, {"sp": "MARCY", "t": 59.66, "e": 64.86, "tag": "laughs nervously", "x": "Yule logs. She wanted to do yule logs this year."}], "daniel": [{"sp": "ORTIZ", "t": 0.0, "e": 2.32, "tag": "steady", "x": "Daniel Hale. Thanks for coming in."}, {"sp": "DANIEL", "t": 2.82, "e": 7.14, "tag": "curt, defensive", "x": "Did I have a choice? Your people were on my porch at seven in the morning."}, {"sp": "ORTIZ", "t": 7.64, "e": 14.84, "tag": "even", "x": "You had a choice. You chose to come. I appreciate it. Your wife has been missing since Saturday night."}, {"sp": "DANIEL", "t": 15.34, "e": 20.06, "tag": "bitter", "x": "Soon-to-be ex-wife. Go ahead and say it. Everybody else in this town does."}, {"sp": "ORTIZ", "t": 20.56, "e": 22.4, "tag": "neutral", "x": "Tell me about the divorce."}, {"sp": "DANIEL", "t": 22.9, "e": 38.02, "tag": "sighs heavily", "x": "It's a divorce. Two people who used to like each other, fighting over the one thing they built. The bakery. My name's on that sign, Detective. I put up half the down payment. I laid the brick around those ovens with my own hands."}, {"sp": "ORTIZ", "t": 38.52, "e": 40.44, "tag": "probing", "x": "And Clara wanted to keep it."}, {"sp": "DANIEL", "t": 40.94, "e": 47.1, "tag": "sharp", "x": "Clara wanted to keep everything. Her lawyer, Ruth Kessler, sends me letters with words in them I have to look up."}], "jesse": [{"sp": "ORTIZ", "t": 0.0, "e": 2.64, "tag": "gentle but steady", "x": "Jesse. You want some water?"}, {"sp": "JESSE", "t": 3.14, "e": 7.62, "tag": "nervous, mumbling", "x": "No. I'm good. Am I under arrest?"}, {"sp": "ORTIZ", "t": 8.12, "e": 15.88, "tag": "even", "x": "No. You're here because you work for Clara, and you left town the night she disappeared. Your cousin's place in Missoula. Two days."}, {"sp": "JESSE", "t": 16.38, "e": 18.7, "tag": "defensive, fast", "x": "I came back. I came back on my own."}, {"sp": "ORTIZ", "t": 19.2, "e": 20.88, "tag": "calm", "x": "You did. Why'd you leave?"}, {"sp": "JESSE", "t": 21.38, "e": 24.26, "tag": "long pause", "x": "...You already know why."}, {"sp": "ORTIZ", "t": 24.76, "e": 26.28, "tag": "patient", "x": "Tell me anyway."}, {"sp": "JESSE", "t": 26.78, "e": 48.62, "tag": "quietly", "x": "I've got a record. Juvie. It's sealed, but it's Pine Hollow. Sealed means everybody knows and nobody says. I took a car when I was fifteen. A car. And then Clara's car shows up at the lake with the keys in it? Who do you think Deputy Dunn knocks on first?"}], "reed": [{"sp": "ORTIZ", "t": 0.0, "e": 2.4, "tag": "steady", "x": "Pastor Reed. Thank you for your time."}, {"sp": "REED", "t": 2.9, "e": 9.46, "tag": "warm, calm", "x": "Of course, Detective. Whatever helps bring Clara home. The whole congregation is praying."}, {"sp": "ORTIZ", "t": 9.96, "e": 11.72, "tag": "neutral", "x": "You were at the festival Saturday."}, {"sp": "REED", "t": 12.22, "e": 21.82, "tag": "pleasant", "x": "The church runs the pie table every year. Booth two, by the entrance. I'm there from four until close. More or less."}, {"sp": "ORTIZ", "t": 22.32, "e": 23.84, "tag": "dry", "x": "More or less."}, {"sp": "REED", "t": 24.34, "e": 31.22, "tag": "gentle laugh", "x": "I wander. A pastor at a festival is half pie-seller, half confessor."}, {"sp": "ORTIZ", "t": 31.72, "e": 34.84, "tag": "probing", "x": "You told the sheriff's office you saw Clara arguing that evening."}, {"sp": "REED", "t": 35.34, "e": 39.0, "tag": "measured", "x": "I did. Around nine, near the bakery booth."}], "dunn": [{"sp": "ORTIZ", "t": 0.0, "e": 1.36, "tag": "steady", "x": "Deputy Dunn."}, {"sp": "DUNN", "t": 1.86, "e": 8.26, "tag": "bored, drawling", "x": "Detective. Helena sent you all the way up here for a lady who probably drove off to clear her head."}, {"sp": "ORTIZ", "t": 8.76, "e": 11.8, "tag": "even", "x": "Her car's at the trailhead. She didn't drive anywhere."}, {"sp": "DUNN", "t": 12.3, "e": 17.5, "tag": "shrugs", "x": "So she walked. People walk. The lake loop's six miles."}, {"sp": "ORTIZ", "t": 18.0, "e": 20.08, "tag": "flat", "x": "It's been three days."}, {"sp": "DUNN", "t": 20.58, "e": 21.46, "tag": "dismissive", "x": "Yeah, yeah."}, {"sp": "ORTIZ", "t": 21.96, "e": 24.04, "tag": "neutral", "x": "You were first on scene Sunday morning."}, {"sp": "DUNN", "t": 24.54, "e": 34.06, "tag": "reciting, bored", "x": "Seven-ish. Jogger called it in. Keys in the ignition, doors unlocked, no phone. Ran the plate, it came back to Clara."}], "marcy_more": [{"sp": "ORTIZ", "tag": "probing", "x": "Pastor Reed heard you two arguing near nine. He heard you say, \"You'll ruin me.\""}, {"sp": "MARCY", "tag": "too quick", "x": "Oh, that! No, that was about the yule logs. Clara wanted to order the good chocolate, the Belgian, and I said, \"Clara, you'll ruin me,\" like a joke, you know..."}, {"sp": "ORTIZ", "tag": "pause", "x": "What time did you leave the festival?"}, {"sp": "MARCY", "tag": "confident", "x": "Nine-thirty. I packed up and drove straight home. Watched a cooking show and fell asleep on the couch."}, {"sp": "ORTIZ", "tag": "calm", "x": "Your Corolla was still in the festival lot at six Sunday morning. It's in the cleanup crew's photos."}, {"sp": "MARCY", "tag": "flustered", "x": "Oh. Right, I... I'd had a cider. I didn't want to drive, so I walked. I walked home."}, {"sp": "ORTIZ", "tag": "quiet", "x": "Clara has been missing three days."}, {"sp": "MARCY", "tag": "too fast", "x": "I know. I keep picturing those rocks by the old boathouse. It's so dark up there, she could have slipped and..."}, {"sp": "ORTIZ", "tag": "flat", "x": "Nobody has said anything about the boathouse."}, {"sp": "MARCY", "tag": "flustered", "x": "I... everyone's saying it. Aren't they?", "save": "Marcy brought up the rocks by the boathouse before anyone told her", "key": "rocks"}, {"sp": "ORTIZ", "tag": "", "x": "…"}, {"sp": "ORTIZ", "tag": "casual", "x": "How tall are you, Ms. Tolliver?", "key": "height"}, {"sp": "MARCY", "tag": "thrown", "x": "What? Five-two. Five-two and a half. Why does that...", "key": "height", "save": "Marcy is 5′2″"}], "reed_more": [{"sp": "ORTIZ", "tag": "probing", "x": "Arguing with who?"}, {"sp": "REED", "tag": "careful", "x": "I couldn't say for certain. Someone from the bakery's booth. Raised voices, and then Clara walked off toward the lake path. Alone, I thought.", "save": "Reed: Clara argued with someone from the bakery booth around 9, then walked to the lake path", "key": "reed"}], "daniel_more": [{"sp": "ORTIZ", "tag": "even", "x": "You were out at Copper Lake on Saturday afternoon."}, {"sp": "DANIEL", "tag": "defensive", "x": "Fishing off the public dock till about four. Walked back through the trailhead lot to my truck. Is that a crime now?"}, {"sp": "ORTIZ", "tag": "casual", "x": "What size boot do you wear?"}, {"sp": "DANIEL", "tag": "sharp", "x": "Thirteen. I'm six-three, Detective. I don't exactly sneak up on people.", "save": "Daniel: 6′3″, size 13, at the lake dock until about 4 PM", "key": "dheight"}], "jesse_more": [{"sp": "ORTIZ", "tag": "calm", "x": "Marcy says she sent you home early on Saturday."}, {"sp": "JESSE", "tag": "quietly", "x": "Around eight. I didn't go home. I just got in my car and drove to Missoula."}, {"sp": "ORTIZ", "tag": "neutral", "x": "Who runs the register at the bakery?"}, {"sp": "JESSE", "tag": "shrugs", "x": "Marcy, mostly. Me on weekends. Why?"}, {"sp": "ORTIZ", "tag": "casual", "x": "How tall are you, Jesse?"}, {"sp": "JESSE", "tag": "thrown", "x": "Six-one. Why does everybody keep asking me things like that?", "save": "Jesse: 6′1″, left for Missoula around 8, works the register on weekends", "key": "jheight"}]};
 
 const ART = {
   "p_clara": "assets/plates/clara.jpg",
@@ -131,36 +131,43 @@ const ART = {
   "report_big": "assets/evidence/report_big.jpg",
   "ping-record": "assets/evidence/ping-record.jpg",
   "ping_big": "assets/evidence/ping-record-big.jpg",
+  "vendor-sheet": "assets/evidence/vendor-sheet.jpg",
+  "vendor_big": "assets/evidence/vendor-sheet-big.jpg",
   "bag": "assets/evidence/bag.webp"
 };
 
 function steps(G) { const b = G.S.beat;
   const tip = (t, p, w, extra) => Object.assign({t, p, w: w || p, btn: (extra && extra.btn) || 'Go'}, extra || {});
-  if (b === 'intro') return tip('Start the game', 'Intro, pick a desk, then meet Det. Ortiz.', 'Begin when you are ready.', {k: 'Welcome', go: () => G.intro()});
+  // Deduction steps use G.tier(key, [where to look, what to notice, what it means]). The help level, Hint presses,
+  // and wrong tries decide which line shows; at Less help the card can show only the objective. Navigation steps
+  // (open the folder, play a tape) stay plain instructions.
+  const deduce = (key, title, lines, extra) => { const h = G.tier(key, lines); return tip(title, h, h, Object.assign({key, hint: h, deduce: true}, extra || {})); };
+  if (b === 'intro') return tip('Start the game', 'The cover, the cold open, then Det. Ortiz.', 'Begin when you are ready.', {k: 'Welcome', go: () => G.intro()});
   if (b === 'handoff') return tip('Meet Det. Ortiz', 'He is bringing you the case.', 'Listen. He will leave the folder closed.', {go: () => G.handoff()});
   if (b === 'build') {
     if (!G.S.pulled.briefing) return tip('Open the case folder', 'It is closed on the desk. Take the briefing out first.', 'The file is closed. Open it and start with the briefing.', {btn: 'Open the folder', pulse: 'folder', go: () => G.openFolder('folder')});
     if (!G.S.viewed.briefing) return tip('Read the briefing', 'It is on the desk. That page is the job.', 'Read the briefing. It says what to work out first.', {btn: 'Pick up the briefing', pulse: 'briefing', go: () => G.deskClick('briefing')});
     if (!G.S.pulled.voicemail) return tip("Take out Clara's voicemail", 'Interviews come before the photos.', 'Next is Clara\'s voicemail. Interviews, then photos.', {btn: 'Open the folder', pulse: 'folder', go: () => G.openFolder('folder')});
-    if (!G.S.played.voicemail) return tip("Listen to Clara's voicemail", 'Saturday, 9:12 PM. Where is she?', 'Play the voicemail. Listen for where she is.', {btn: 'Play it', pulse: 'device', go: () => G.deskClick('device')});
-    const photo = ['clara', 'daniel'].find(id => !G.S.pulled[id]);
-    if (photo && G.pulledFrom('folder') < 5) return tip('Pin a photo to the board', G.IT[photo].n + '.', 'Pin ' + G.IT[photo].n.replace(/^Photo: /, '') + ' on the board.', {btn: 'Open the folder', pulse: 'folder', go: () => G.openFolder('folder')});
-    const place = ['festival', 'trailhead', 'dock', 'news'].find(id => !G.S.pulled[id]);
-    if (place && G.pulledFrom('folder') < 5) return tip('Take out one more piece', G.IT[place].n + '.', 'One more piece out of the folder, then you can answer.', {btn: 'Open the folder', pulse: 'folder', go: () => G.openFolder('folder')});
-    return tip('Answer Objective 1', G.OBJ1.q, 'You have enough to answer. Did Clara drive?', {btn: 'Pick an answer', go: G.openObj}); }
+    if (!G.S.played.voicemail) return tip("Listen to Clara's voicemail", 'Saturday, 9:12 PM. The last anyone heard from her.', 'Play the voicemail.', {btn: 'Play it', pulse: 'device', go: () => G.deskClick('device')});
+    if (G.pulledFrom('folder') < 4) return tip('Keep going through the folder', 'Interviews first, then the photos and the papers.', 'A few more things out of the folder.', {btn: 'Open the folder', pulse: 'folder', go: () => G.openFolder('folder')});
+    return deduce('obj1', 'Objective 1', [
+      'The voicemail and the trailhead card tell two different stories about that car.',
+      'Listen to what is behind Clara\'s voice at 9:12. Where is she, and how is she getting around?',
+      'At 9:12 she is on foot on the lake path. Her car turned up at the trailhead the next morning.'], {btn: 'Pick an answer', go: G.openObj}); }
   if (b === 'envA') {
     if (G.S.env.A === 'ready') return tip('Open Envelope A', 'You solved Objective 1. Tear it open.', 'Envelope A is ready. Tear it open.', {btn: 'Tear it open', pulse: 'env', go: () => G.openEnv('A')});
-    const nxt = G.nextReviewId('envA');
-    if (nxt) return tip('Take out the next piece', G.IT[nxt].n + '.', nxt === 'marcytape' ? 'Marcy\'s tape first. Then her photo.' : 'Next out of the envelope: ' + G.IT[nxt].n + '.', {btn: 'See inside', go: () => G.openFolder('envA')});
-    return tip('Take out what was inside', 'New tapes and new evidence.', 'Empty the envelope onto the desk and the board.', {btn: 'See inside', go: () => G.openFolder('envA')}); }
+    return tip('Take out what was inside', 'The car, a camera, and the lake path.', 'Empty the envelope onto the board.', {btn: 'See inside', go: () => G.openFolder('envA')}); }
   if (b === 'realize') {
-    if (!G.S.played.marcy) return tip("Play Marcy's tape", 'Who drove Clara\'s car to the trailhead?', 'Play Marcy. Listen for how tall she is.', {btn: 'Play it', pulse: 'device', go: () => G.openPlayer('marcy')});
-    if (!G.S.saved.height) return tip('Save the line about her height', 'Near the end of Marcy\'s tape.', 'Near the end of the tape. Save the line about her height.', {btn: 'Open the tape', pulse: 'device', go: () => G.openPlayer('marcy')});
-    if (!G.S.pulled.marcy || !G.S.pulled.seat) return tip('Pin Marcy and the seat', 'Both have to be on the board before the string means anything.', 'Get Marcy\'s photo and the seat note onto the board.', {btn: 'Open Envelope A', go: () => G.openFolder('envA')});
-    if (!G.S.real) return tip('Connect two things on the board', 'Tie a string between the seat and Marcy.', 'On the board, string the seat to Marcy\'s photo.', {btn: G.S.view === 'board' ? 'Connect them' : 'Go to the board', go: () => { G.setView('board'); G.S.connect = true; G.renderBoard(); }});
     if (G.S.env.B === 'ready') return tip('Open Envelope B', 'The breakthrough unlocked it.', 'Envelope B is ready. Tear it open.', {btn: 'Tear it open', pulse: 'env', go: () => G.openEnv('B')});
-    return tip('Take out the phone ping', 'One page from the phone company.', 'Pin the phone ping. Then you can write the report.', {btn: 'See inside', go: () => G.openFolder('envB')}); }
-  if (b === 'accuse') return tip('Write the report', 'Who, why, how, who drove, and three pieces of proof. Three attempts.', 'Write it up for Ortiz. Who, why, how, and who drove.', {btn: 'Write the report', go: G.openReport});
+    if (G.S.real) return tip('Take out the phone record', 'One page from the phone company.', 'Pin the phone record.', {btn: 'See inside', go: () => G.openFolder('envB')});
+    return deduce('obj2', 'Objective 2', [
+      'The police report noticed something about the driver\'s seat.',
+      'Who could reach the pedals with the seat that far forward? Ortiz asked a few people a question that matters here.',
+      'Clara is 5′10″. Read each interview to the end. Who in this case is short? Tie them to the seat on the board.'], {btn: G.S.view === 'board' ? 'Connect two things' : 'Go to the board', go: () => { G.setView('board'); G.S.connect = true; G.renderBoard(); }}); }
+  if (b === 'accuse') return deduce('obj3', 'Objective 3', [
+      'Your confirmed facts on the board are your proof. Write it up for Ortiz.',
+      'Money missing from the bakery, a lantern from booth 14, a seat set for someone short, a walk home past a camera.',
+      'Everything points one way. Who ran the register, worked booth 14, is 5′2″, and lives on Juniper Lane?'], {btn: 'Write the report', go: G.openReport});
   if (b === 'file') { if (!G.S.packed) return tip('Pack up the case', 'Everything goes back into the folder.', 'Pack it back into the folder.', {btn: 'Pack it up', pulse: 'folder', go: G.fileStep});
     if (!G.S.stamped) return tip('Stamp it closed', 'Tap the folder to stamp it.', 'Stamp the folder closed.', {btn: 'Stamp it', pulse: 'folder', go: G.fileStep});
     if (!G.S.filed) return tip('File it away', 'Into the drawer with the other Pine Hollow cases.', 'File it in the drawer.', {btn: 'File it', pulse: 'folder', go: G.fileStep});
@@ -171,9 +178,9 @@ function seed(b, G) {
   const pullAll = src => G.SRC[src].forEach(i => { G.S.pulled[i] = 1; if (G.IT[i].dest !== 'desk' && !(i === 'news')) G.S.board[i] = {x: G.BP[i][0], y: G.BP[i][1]}; });
   if (b === 'intro') { G.setView('desk'); G.intro(); G.previewNoteJump(b); return; } if (b === 'handoff') { G.handoff(); G.previewNoteJump(b); return; }
   G.S.folderOnDesk = true; G.S.env = {A: 'sealed', B: 'sealed', C: 'sealed'}; G.S.beat = 'build'; G.note('Objective 1: where did Clara go? Did she drive?');
-  if (b !== 'build') { pullAll('folder'); G.S.newsOn = 'desk'; G.S.viewed.briefing = 1; G.S.played.voicemail = 1; G.S.obj1 = 1; G.S.env.A = 'ready'; G.S.beat = 'envA'; G.note('9:12 PM: Clara is ON FOOT on the lake path'); G.note('Clara walked. Someone else drove her car.', 'ink'); }
-  if (['realize', 'accuse', 'file'].includes(b)) { G.S.env.A = 'open'; pullAll('envA'); G.S.played.marcy = 1; G.S.saved.height = 1; G.S.beat = 'realize'; G.note('Envelope A: Marcy tape, lantern, seat, camera'); G.note('Marcy is 5′2″'); }
-  if (['accuse', 'file'].includes(b)) { G.S.real = true; G.S.strings.push(['seat', 'marcy', true]); G.S.notes = G.S.notes.filter(n => n.t !== 'Marcy is 5′2″'); G.note("Seat forward + Marcy 5′2″ → MARCY drove the car", 'aha ink'); G.S.env.B = 'open'; pullAll('envB'); G.S.beat = 'accuse'; }
+  if (b !== 'build') { pullAll('folder'); G.S.newsOn = 'desk'; G.S.viewed.briefing = 1; G.S.played.voicemail = 1; G.S.obj1 = 1; G.S.env.A = 'ready'; G.S.beat = 'envA'; G.S.played.marcy = 1; G.note("Voicemail 9:12 PM: \u201cI'm up on the lake path. I needed air.\u201d"); G.note('Clara walked. Someone else drove her car.', 'ink'); G.note("Objective 2: Who drove Clara's car to the trailhead?"); }
+  if (['realize', 'accuse', 'file'].includes(b)) { G.S.env.A = 'open'; pullAll('envA'); G.S.saved.height = 1; G.S.beat = 'realize'; G.note("Envelope A: the driver's seat, a gas station camera, a lantern"); G.note('Marcy is 5′2″'); }
+  if (['accuse', 'file'].includes(b)) { G.S.real = true; G.S.strings.push(['seat', 'marcy', true]); G.S.notes = G.S.notes.filter(n => n.t !== 'Marcy is 5′2″'); G.note("Seat forward + Marcy 5′2″ → MARCY drove the car", 'aha ink'); G.note('Objective 3: What happened to Clara, and who is responsible?'); G.S.env.B = 'open'; pullAll('envB'); G.S.beat = 'accuse'; }
   if (b === 'file') { G.S.solved = true; G.S.env.C = 'open'; G.S.beat = 'file'; }
   G.reseed(); G.setView(b === 'realize' ? 'board' : 'desk'); G.render(); G.previewNoteJump(b); }
 
@@ -225,14 +232,15 @@ const COPY = {
     "lead": "“I made the arrest. You got close. Here's what tipped it.”",
     "title": "What you missed",
     "bullets": [
-      "The smashed lantern carries booth number 14: Marcy's booth.",
-      "The 9:12 voicemail: \"I can't let her keep doing this.\" It was about money, not the divorce.",
+      "The smashed lantern carries booth number 14: the bakery's booth, signed for by Marcy.",
+      "The 9:12 voicemail is about money: torn-out ledger pages and short deposits. Marcy ran the register.",
       "The 10:40 Route 9 camera shows Marcy walking in from the lake side.",
-      "Monday's phone ping came from near Juniper Lane, where Marcy lives."
+      "Monday's phone ping came from near Juniper Lane. The vendor sheet puts Marcy at 41 Juniper Ln.",
+      "Marcy brought up the rocks by the boathouse before anyone told her where to look."
     ]
   },
   "intro": {
-    "hint": "Headphones help · about 2 hours, at your own pace · your progress saves on this device"
+    "hint": "Headphones help · about 45 minutes, at your own pace · your progress saves on this device"
   },
   "cold": {
     "kicker": "Cold open · narrated by Det. Sam Ortiz",
@@ -263,7 +271,7 @@ const COPY = {
       [
         "pin",
         "Pin & connect",
-        "Pin people and places to the board. Tie string between things. The right connection is a breakthrough."
+        "Pin people and places to the board. Tie string between things that belong together. Ortiz confirms the ones that prove something."
       ]
     ],
     "note": "Your next step is always in Ortiz's card. Want more help? Turn it up in Settings. Sealed envelopes open as you solve things.",
@@ -297,7 +305,7 @@ const COPY = {
     "demoRight": "Demo: answer right",
     "wrong": "Then explain the voicemail. Nine-twelve, she's on the lake path, on foot, out of breath. Listen to her again.",
     "hints": [
-      "Clara was on foot at the festival. Listen to what is behind her voice on the voicemail.",
+      "Listen to what is behind Clara's voice on the voicemail. Where is she, and how is she moving?",
       "Pastor Reed and the 9:12 voicemail place her on the path. The trailhead card says the car showed up at 7 AM.",
       "She walked up the lake path right after 9. Someone else drove the car to the trailhead."
     ],
@@ -312,13 +320,13 @@ const COPY = {
     "title": "Someone short drove Clara's car.",
     "body": "Clara is 5′10″ and drives with the seat all the way back. It was jammed all the way forward. Marcy is 5′2″.",
     "line": "Whoever drove her car to that trailhead needed it that way to reach the pedals.",
-    "footer": "✓ Objective 2 solved · your note is now in ink · Envelope B unlocked",
+    "footer": "✓ Objective 2 solved · Envelope B unlocked",
     "tag": "Marcy is 5′2″",
     "note": "Seat forward + Marcy 5′2″ → MARCY drove the car",
     "cta": "Ortiz: “Open Envelope B.” →"
   },
-  "accuseRecap": "Someone 5′2″ drove Clara's car. And on Monday her phone woke up near Juniper Lane. You have enough to write it up.",
-  "envelope": {"notes": {"A": "Envelope A: Marcy tape, lantern, seat, camera", "B": "Envelope B: phone ping"}},
+  "accuseRecap": "Someone 5′2″ drove Clara's car. On Monday her phone woke up two blocks from 41 Juniper Lane. You have enough to write it up.",
+  "envelope": {"notes": {"A": "Envelope A: the driver's seat, a gas station camera, a lantern", "B": "Envelope B: phone record"}},
   "report": {
     "title": "Report to Det. Ortiz",
     "sub": "Fill every blank. Ortiz checks it as a whole and tells you how many parts are right, not which ones.",
@@ -389,7 +397,7 @@ const NOTES = {
     "voicemail": "Clara left a voicemail at 9:12 PM"
   },
   "played": {
-    "voicemail": "9:12 PM: Clara is ON FOOT on the lake path"
+    "voicemail": "Voicemail 9:12 PM: \u201cI'm up on the lake path. I needed air.\u201d"
   }
 };
 
@@ -412,7 +420,7 @@ const PREVIEW_TITLES = {
   "closed": 'The case folder sits closed on the desk. Ortiz says to open it.',
   "review": 'The folder is open. Suggested order: briefing, interviews, photos, then places.',
   "folder": 'Briefing read, voicemail heard, a few pins up. Objective 1 is next.',
-  "envA": 'Objective 1 is solved. Marcy, the seat, and the lantern are on the board. The camera still is still inside.',
+  "envA": 'Objective 1 is solved. Envelope A: the seat, the camera, and the lantern.',
   "realize": 'String between the seat and Marcy. The breakthrough card is up and Envelope B is ready.',
   "envB": 'The phone ping is on the board. Enough to write the report.',
   "wrong": 'The report names Daniel. Ortiz hands it back. The case stays open.',
@@ -536,8 +544,23 @@ const PORTRAITS = {
 };
 
 const DETECTIVE = 'Det. Ortiz';
-const TAILS = {marcy: 'marcy_more'};
-const PLAYFIRST = 'marcy';
+
+// The three objectives, stated up front. 1 is a pick-one answer, 2 is the breakthrough on the board, 3 is the report.
+const OBJECTIVES = [
+  {q: 'Where did Clara go Saturday night, and did she drive there herself?'},
+  {q: "Who drove Clara's car to the trailhead?"},
+  {q: 'What happened to Clara, and who is responsible?'}];
+
+// Board connections that prove something. Tying one confirms it: the fact goes into the notes in ink, and the
+// report marks those pieces as confirmed. The breakthrough (Objective 2) is defined separately, in BREAKTHROUGH.
+const CONNECTIONS = [
+  {id: 'booth', pairs: [['lantern', 'vendors']], fact: "The smashed lantern came from booth 14: the bakery's booth, signed for by M. Tolliver."},
+  {id: 'walk', pairs: [['camera', 'marcy']], fact: 'Marcy says she left at 9:30. A short figure walked into town from the lake side at 10:40.'},
+  {id: 'phone', pairs: [['ping', 'vendors']], fact: "On Monday, Clara's phone woke up two blocks from 41 Juniper Ln: Marcy's address."},
+  {id: 'print', pairs: [['report', 'daniel'], ['report', 'dock']], requiresSaved: 'dheight', locked: 'Something about that print. Find out more about Daniel first: read his interview to the end.',
+    fact: "The boot print was made before 5 PM, while Daniel was fishing. It doesn't put him at the car that night.", clears: 'daniel'}];
+const TAILS = {marcy: 'marcy_more', daniel: 'daniel_more', jesse: 'jesse_more', reed: 'reed_more'};
+const PLAYFIRST = 'voicemail';
 
 const BREAKTHROUGH = {
   "pair": [
@@ -545,7 +568,7 @@ const BREAKTHROUGH = {
     "seat"
   ],
   "requiresSaved": "height",
-  "locked": "Something's there… but you don't know enough about Marcy yet. Play her tape to the end.",
+  "locked": "Something's there, but you don't have anything on her height yet. Read her interview to the end.",
   "near": [
     {
       "pair": [
@@ -565,6 +588,10 @@ const BREAKTHROUGH = {
 };
 
 const PIN_TAGS = {
+  "daniel": {
+    "text": "6′3″",
+    "saved": "dheight"
+  },
   "marcy": {
     "text": "5′2″",
     "saved": "height"
@@ -579,7 +606,6 @@ const REPORT_DEMOS = {
     "who": "daniel",
     "why": "divorce",
     "how": "shove",
-    "drove": "daniel",
     "proof": [
       "dock",
       "trailhead",
@@ -592,7 +618,6 @@ const REPORT_DEMOS = {
     "who": "marcy",
     "why": "embezzle",
     "how": "shove",
-    "drove": "marcy",
     "proof": [
       "seat",
       "lantern",
@@ -603,6 +628,8 @@ const REPORT_DEMOS = {
 
 return {
   breakthrough: BREAKTHROUGH,
+  objectives: OBJECTIVES,
+  connections: CONNECTIONS,
   pinTags: PIN_TAGS,
   reportDemos: REPORT_DEMOS,
   onPull: ONPULL,

@@ -63,7 +63,7 @@ const bust = (url) => {
 
 async function freshLoad(c, url = BASE_URL) {
   // clear every case's save, not just the default key
-  await c.evaluate(`Object.keys(localStorage).filter(k => k.startsWith('jp-save-v2')).forEach(k => localStorage.removeItem(k))`).catch(() => {});
+  await c.evaluate(`Object.keys(localStorage).filter(k => k.startsWith('jp-save-v3')).forEach(k => localStorage.removeItem(k))`).catch(() => {});
   await goto(c, bust(url));
 }
 
@@ -518,6 +518,38 @@ async function main() {
       if (beg.tries !== 5) bad.push(`More help report attempts should be 5, got ${beg.tries}`);
       if (!beg.helped) bad.push('turning on More help is not recorded for the case record');
       if (after !== 'beginner') bad.push('help could be turned down mid-case');
+      return bad;
+    });
+
+    await step('deduction: objectives stated, hints tiered by level, connections confirm facts', async () => {
+      await viewport(c, 1440, 900, false);
+      await freshLoad(c, withParam(BASE_URL, 'dev', '0'));
+      await c.evaluate(`window.__jp.jump('realize')`); await sleep(500);
+      const card = await c.evaluate(`({ obj: (document.querySelector('#next .objq h3') || {}).textContent || '', hint: (document.querySelector('#next .hintline') || {}).textContent || '' })`);
+      const expectQ = await c.evaluate(`(PACK.objectives || [])[1] ? PACK.objectives[1].q : ''`);
+      const stdHint = card.hint;
+      await c.evaluate(`document.querySelector('#hintb').click()`); await sleep(400);
+      const afterHint = await c.evaluate(`(document.querySelector('#next .hintline') || {}).textContent || ''`);
+      await c.evaluate(`window.__jp.setLevel('beginner')`); await sleep(300);
+      const beginnerHint = await c.evaluate(`(document.querySelector('#next .hintline') || {}).textContent || ''`);
+      // a defined connection confirms a fact; the print one needs Daniel's line first
+      const conns = await c.evaluate(`(PACK.connections || []).map(x => ({id: x.id, pair: (x.pairs || [x.pair])[0], req: x.requiresSaved || '', clears: x.clears || ''}))`);
+      const bad = [];
+      if (!expectQ || card.obj !== expectQ) bad.push(`Ortiz's card does not state Objective 2 ("${card.obj}")`);
+      if (!stdHint) bad.push('Standard shows no hint line on a deduction step');
+      if (afterHint === stdHint) bad.push('pressing Hint did not unlock the next hint line');
+      if (/Marcy/.test(stdHint)) bad.push('the first Standard hint names the answer');
+      if (!beginnerHint) bad.push('More help shows no hint line');
+      for (const k of conns) {
+        await c.evaluate(`(() => { const s = window.__jp.S(); for (const id of ${JSON.stringify(k.pair)}) { s.pulled[id] = 1; if (!s.board[id]) s.board[id] = {x: PACK.board[id][0], y: PACK.board[id][1]}; } ${k.req ? `s.saved[${JSON.stringify(k.req)}] = 1;` : ''} s.connect = false; s.sel = null; window.__jp.setView('board'); })()`);
+        await sleep(200);
+        for (const id of k.pair) { await c.evaluate(`window.__jp.pinTap(${JSON.stringify(id)})`); await sleep(150); }
+        const r = await c.evaluate(`({ ok: !!(window.__jp.S().confirmed || {})[${JSON.stringify(k.id)}], cleared: !!(window.__jp.S().cleared || {})[${JSON.stringify(k.clears || 'x')}] })`);
+        if (!r.ok) bad.push(`connection "${k.id}" did not confirm`);
+        if (k.clears && !r.cleared) bad.push(`connection "${k.id}" did not clear ${k.clears}`);
+      }
+      const reportQs = await c.evaluate(`(PACK.report || []).length`);
+      if (reportQs !== 3) bad.push(`the report asks ${reportQs} questions, expected 3 (who drove is proven on the board)`);
       return bad;
     });
 

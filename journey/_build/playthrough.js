@@ -42,7 +42,7 @@ const fail = m => { throw new Error(m); };
   console.log(`\nplaythrough  ${BASE_URL}\n`);
   await withPage(async c => {
     await goto(c, BASE_URL);
-    await c.evaluate(`Object.keys(localStorage).filter(k => k.startsWith('jp-save-v2')).forEach(k => localStorage.removeItem(k))`);
+    await c.evaluate(`Object.keys(localStorage).filter(k => k.startsWith('jp-save-v3')).forEach(k => localStorage.removeItem(k))`);
     await goto(c, BASE_URL + (BASE_URL.includes('?') ? '&' : '?') + '_pt=' + Date.now());
 
     const click = (sel) => c.evaluate(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return false; el.click(); return true; })()`);
@@ -174,13 +174,16 @@ const fail = m => { throw new Error(m); };
     });
 
     await step(c, 'save the line that matters from the tape', async () => {
-      const rec = await c.evaluate(`(Object.keys(PACK.tails || {}))[0] || ''`);
-      if (!rec) return;
+      // the line the breakthrough needs, on whichever tape carries it
+      const need = await c.evaluate(`(PACK.breakthrough || {}).requiresSaved || ''`);
+      if (!need) return;
+      const rec = await c.evaluate(`(() => { const T = PACK.tails || {}; for (const r of Object.keys(T)) if ((PACK.transcripts[T[r]] || []).some(l => l.key === ${JSON.stringify(need)})) return r; return ''; })()`);
+      if (!rec) fail(`no tape carries the line "${need}" the breakthrough needs`);
       await c.evaluate(`window.__jp.openPlayer(${JSON.stringify(rec)})`);
       await sleep(500);
-      const key = await c.evaluate(`((document.querySelector('.sv') || {}).dataset || {}).key || ''`);
-      if (!key) fail('the tape has no save-to-notes line');
-      await mustClick('.sv', 'Save to notes');
+      const key = await c.evaluate(`((document.querySelector('.sv[data-key=${JSON.stringify(need)}]') || {}).dataset || {}).key || ''`);
+      if (!key) fail('the tape has no save-to-notes line for ' + need);
+      await mustClick(`.sv[data-key="${need}"]`, 'Save to notes');
       await sleep(300);
       const saved = await state(`!!s.saved[${JSON.stringify('')} + ${JSON.stringify(key)}]`);
       if (!saved) fail(`S.saved.${key} was not set`);
@@ -269,7 +272,7 @@ const fail = m => { throw new Error(m); };
     });
 
     const fresh = async () => {
-      await c.evaluate(`Object.keys(localStorage).filter(k => k.startsWith('jp-save-v2')).forEach(k => localStorage.removeItem(k))`);
+      await c.evaluate(`Object.keys(localStorage).filter(k => k.startsWith('jp-save-v3')).forEach(k => localStorage.removeItem(k))`);
       await goto(c, BASE_URL + (BASE_URL.includes('?') ? '&' : '?') + '_pt=' + Date.now());
     };
 

@@ -1,5 +1,5 @@
 /* Style-guide interactions. Mirrors the locked player behavior.
-   Does not read or write the game save (jp-save-v2) or the game volume (jp-vol). */
+   Does not read or write the game save (jp-save-v3) or the game volume (jp-vol). */
 
 (function () {
   const toastEl = document.querySelector('#toast');

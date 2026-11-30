@@ -257,6 +257,7 @@ difficulty: {preset: 'standard', overrides: {}},   // 'beginner' | 'standard' | 
 
 | Knob | More help (`beginner`) | Standard | Less help (`advanced`) |
 | --- | --- | --- | --- |
+| `hintStart` — where a deduction hint starts (0 where to look, 1 what to notice, 2 what it means) | 1 | 0 | -1 (only on Hint) |
 | `deskLabels` — the next item's desk label shows without hovering | on | off | off |
 | `whisper` — the desk whisper | on | off | off |
 | `nextButton` — do-it button on the side card | on | on | off |
@@ -268,6 +269,8 @@ difficulty: {preset: 'standard', overrides: {}},   // 'beginner' | 'standard' | 
 | `reportFeedback` | which parts are wrong | how many are right | pass or fail |
 | `reportTries` | 5 | 3 | 2 |
 | `evidenceCount` — evidence bar in the side panel | on | off | off |
+
+Hints for deductions come in three steps: where to look, what to notice, what it means. The level sets the starting step; every Hint press or wrong try on that objective moves one step further. Navigation hints (open the folder, play the tape) are always plain. Notes record what was heard, in quotes; a conclusion is written in ink only after the player earns it.
 
 Build the clean Standard journey first. More help only adds to it; Less help only takes away. Override single knobs only when the story needs it (`overrides: {reportTries: 4}`); `validate.js` rejects unknown knob names. Players can turn help up any time in Settings, and down only before the case starts. The case record shows the level played.
 
@@ -287,7 +290,7 @@ The case plays on the same 1280×800 desk and cork. A wide window still fits tha
 | Narrow, and tall enough (under 900px wide, over 500px tall) | Bottom sheet. Collapsed, it keeps Ortiz’s next step and the button that does it. **Notes and progress** opens the day line, the objectives, and the notes. |
 | Short (under 500px tall, such as a phone on its side) | The sheet is hidden so the desk can use the height. **Case** in the top bar opens it. A tap on the desk puts it away. **Hint** comes back, because the next card is not on screen. |
 
-**Whole desk** / **Whole board** frames the entire surface. **Look closer** returns to the slice (the folder on the desk, the middle of the cork). A pinch does the same zoom. Dragging empty desk pans while the surface is bigger than the stage. A drag that starts on a pin, a thread, or a tape control does not pan. A drag on a desk prop moves that prop and does not open it; a short tap still opens it. The offset is saved on this device in `jp-save-v2` as `place` (hotspot name to `[dx, dy]` in desk pixels). It does not change the case.
+**Whole desk** / **Whole board** frames the entire surface. **Look closer** returns to the slice (the folder on the desk, the middle of the cork). A pinch does the same zoom. Dragging empty desk pans while the surface is bigger than the stage. A drag that starts on a pin, a thread, or a tape control does not pan. A drag on a desk prop moves that prop and does not open it; a short tap still opens it. The offset is saved on this device in `jp-save-v3` as `place` (hotspot name to `[dx, dy]` in desk pixels). It does not change the case.
 
 The top bar drops the case title and the beat rail. Desk, Board, volume, and Settings stay. Under 560px the words hide and the icons remain, each at least 44px.
 
@@ -301,7 +304,7 @@ The top bar drops the case title and the beat rail. Desk, Board, volume, and Set
 - Thread hits stay about 48px under the finger. **Remove thread** is a real button.
 - An envelope still tears by a drag. **Or tap here to tear it in one go** is the finger path.
 - Click-outside still needs the press to start and end on the dim desk, not on a scrollbar. The back button (“Put it back on the desk”) is the easy target, with scrim padding around the item.
-- Volume is the same control: a 44px mute button and a slider in the top bar, and the row inside the tape player. `jp-vol` and `jp-save-v2` are unchanged.
+- Volume is the same control: a 44px mute button and a slider in the top bar, and the row inside the tape player. `jp-vol` and `jp-save-v3` are unchanged.
 
 The `?preview=1` scrubber is still a developer tool. On a narrow window it sits under the sheet, a little shorter. It is not part of the case.
 
@@ -311,7 +314,7 @@ The `?preview=1` scrubber is still a developer tool. On a narrow window it sits 
 
 It is a developer tool.
 
-- It does not read or write the real playthrough (`localStorage` key `jp-save-v2`).
+- It does not read or write the real playthrough (`localStorage` key `jp-save-v3`).
 - It is absent on the normal player URL.
 - The hash (`#accuse` and the rest) is still the old beat jumper. The scrubber uses the query so the two do not collide.
 
@@ -386,7 +389,7 @@ Keep click-outside dismiss, the shared volume control, and click-a-thread-to-rem
 ### What to leave alone
 
 - The `?preview=1` scrubber. It is not part of the case.
-- `localStorage` keys `jp-save-v2` (the playthrough) and `jp-vol` (volume). A new case that ships inside this same page still uses them. Do not invent a second save from the style guide.
+- `localStorage` keys `jp-save-v3` (the playthrough) and `jp-vol` (volume). A new case that ships inside this same page still uses them. Do not invent a second save from the style guide.
 - Desk hotspot coordinates (`HOT`) and the embedded desk and cork photographs, until you are deliberately reskinning a desk.
 - Image files another branch is grading.
 

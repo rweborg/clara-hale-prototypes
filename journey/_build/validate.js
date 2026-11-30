@@ -66,8 +66,15 @@ function validate(id, pack) {
   const DIFF = pack.difficulty || {};
   if (!pack.difficulty) soft('difficulty is unset: the case plays at the Standard help level');
   else if (!['beginner', 'standard', 'advanced'].includes(DIFF.preset)) fail(`difficulty.preset is "${DIFF.preset}": use beginner, standard, or advanced`);
-  const KNOBS = ['deskLabels', 'whisper', 'nextButton', 'idleNudge', 'hintLimit', 'objHints', 'reviewNext', 'boardPulse', 'reportFeedback', 'reportTries', 'evidenceCount'];
+  const KNOBS = ['hintStart', 'deskLabels', 'whisper', 'nextButton', 'idleNudge', 'hintLimit', 'objHints', 'reviewNext', 'boardPulse', 'reportFeedback', 'reportTries', 'evidenceCount'];
   for (const k of Object.keys(DIFF.overrides || {})) if (!KNOBS.includes(k)) fail(`difficulty.overrides.${k} is not a help knob (${KNOBS.join(', ')})`);
+
+  for (const c of pack.connections || []) {
+    if (!c.id || !c.fact) fail(`connections: every connection needs an id and a fact`);
+    for (const pr of c.pairs || [c.pair]) for (const x of pr || []) if (!(pack.evidence || {})[x]) fail(`connections.${c.id}: "${x}" is not an evidence id`);
+    if (c.requiresSaved && !Object.values(pack.transcripts || {}).some(t => t.some(l => l.key === c.requiresSaved))) fail(`connections.${c.id}: no transcript line saves "${c.requiresSaved}"`);
+  }
+  if (pack.objectives && pack.objectives.length !== 3) soft(`objectives lists ${pack.objectives.length}; the engine's progress panel shows three`);
 
   if (pack.id !== id) fail(`pack.id is "${pack.id}" but it lives in cases/${id}`);
   if (typeof pack.steps !== 'function') fail('steps(G) is missing — a case must supply its own hints');

@@ -98,6 +98,8 @@ validator fails a portrait with no `type`, no `name`, or no `source`.
 | `recordings` | `[[recordingId, evidenceId]]` for the tape player. |
 | `solution` | `[text, evidenceTag]` steps for the reveal. |
 | `difficulty` | `{preset, overrides}` — the help level. See Help levels in `DESIGN_SYSTEM.md`. |
+| `objectives` | Three `{q}`: the questions on Ortiz's card. 1 is answered by picking (`objective1`), 2 by the breakthrough on the board, 3 by the report. |
+| `connections` | `[{id, pairs, fact, requiresSaved?, locked?, clears?}]` — board strings that prove something. Tying one confirms the fact in ink, may clear a suspect, and marks those items as confirmed in the report. |
 | `objective1` | `{q, o, a}` — the one gate before Envelope A. |
 | `transcripts` | Recording id → `[{sp, x, t?, e?, tag?}]`. Audio is optional. |
 | `audio` | Recording id → mp3 path. |
@@ -116,7 +118,7 @@ validator fails a portrait with no `type`, no `name`, or no `source`.
 | `reportDemos` | `wrong` / `right` specs behind the report's demo buttons. |
 | `copy` | The words for the opening act, objective, breakthrough, report, reveal, soft fail and rank card. |
 | `previewTitles` | Scrubber tooltips, by stage id. |
-| `steps(G)` | The side card, whisper, and Hint button. |
+| `steps(G)` | The side card, whisper, and Hint button. Deduction steps use `G.tier(key, [where to look, what to notice, what it means])`; navigation steps stay plain. |
 | `seed(beat, G)` | State "as if you had played up to this beat". |
 
 `G` is a small API, not the engine. In `steps`: `S`, `IT`, `OBJ1`, `SRC`,
@@ -138,8 +140,8 @@ photographs, the tape-player chrome, the filing drawer), and the desk geometry
 
 ## Save data
 
-- `jp-save-v2` — the default case (clara-hale).
-- `jp-save-v2:<caseId>` — every other case.
+- `jp-save-v3` — the default case (clara-hale).
+- `jp-save-v3:<caseId>` — every other case.
 - `jp-vol` — volume, shared. `jp-theme` — desk choice, shared.
 
 Preview mode (`?preview=1`) never reads or writes the real save.

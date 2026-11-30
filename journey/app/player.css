@@ -506,3 +506,14 @@ button .ico,.btn .ico,.btn2 .ico{margin-right:.45em}
 body.folder-out #spr img[data-hot="folder"]{opacity:0}
 .envs button.ob.open{flex:1.6;border:none;border-radius:8px;padding:6px 0;font:700 var(--ds-fs-small) var(--ds-font-ui);background:var(--ds-gold);color:var(--ds-ink);cursor:pointer}
 .envs button.ob.open:hover{filter:brightness(1.05)}
+/* Ortiz's card on a deduction step: the objective as a question, then a hint line when the help level allows one */
+.next .objq small{display:block;font:700 var(--ds-fs-kicker) var(--ds-font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ds-dim);margin-bottom:2px}
+.next .objq h3{margin-top:0}
+.next .hintline{display:flex;gap:6px;align-items:flex-start;background:var(--ds-note-paper);border-radius:6px;padding:8px 10px;color:var(--ds-ink-soft)}
+.next .hintline .ico{flex:none;margin-top:2px;color:var(--ds-gold-deep)}
+/* Report: evidence the player confirmed on the board */
+.chips button.conf{border-color:var(--ds-pine)}
+.chips button .ico.confd{margin:0 0 0 6px;color:var(--ds-pine)}
+.chips button.on .ico.confd{color:inherit}
+.confkey{font:400 var(--ds-fs-small) var(--ds-font-ui);color:var(--ds-pine);margin-left:8px;text-transform:none;letter-spacing:0}
+.confkey .ico{margin:0 2px 0 0}

@@ -104,12 +104,12 @@ function nextReviewId(src) { for (const id of reviewOf(src).ids) if (!S.pulled[i
 // ---------------- state ----------------
 let S; const T0 = Date.now();
 function fresh() { return {theme: localStorage.getItem('jp-theme') || 'b', beat: 'intro', meal: null, pulled: {}, board: {}, place: {}, stack: [], strings: [], notes: [], viewed: {}, played: {}, saved: {},
-  obj1: 0, obj1wrong: 0, env: {A: 'hidden', B: 'hidden', C: 'hidden'}, real: false, tries: 0, hints: 0, mug: 0, bites: 0, lampOff: false, solved: false, assisted: false, level: null, helped: false, wrongStrings: 0,
+  obj1: 0, obj1wrong: 0, env: {A: 'hidden', B: 'hidden', C: 'hidden'}, real: false, tries: 0, hints: 0, mug: 0, bites: 0, lampOff: false, solved: false, assisted: false, level: null, helped: false, wrongStrings: 0, hintsFor: {}, missFor: {}, confirmed: {}, cleared: {},
   folderOnDesk: false, packed: false, stamped: false, filed: false, fresh: {}, voice: S ? S.voice : true, view: 'desk', sel: null, connect: false, strSel: null, rep: {}, t0: Date.now()}; }
 S = fresh();
 // ---------------- save / resume ----------------
 // The whole case state is saved on this device; reopening the page lands you back at the desk, mid-case.
-const SAVE = PACK.id === 'clara-hale' ? 'jp-save-v2' : 'jp-save-v2:' + PACK.id, TRANSIENT = ['sel', 'connect', 'strSel', 'fresh', '_sc', 'invOpen'];
+const SAVE = PACK.id === 'clara-hale' ? 'jp-save-v3' : 'jp-save-v3:' + PACK.id, TRANSIENT = ['sel', 'connect', 'strSel', 'fresh', '_sc', 'invOpen'];
 // ?preview=1 is the developer journey scrubber (initPreview). It must not touch a real playthrough.
 const PREVIEW = new URLSearchParams(location.search).get('preview') === '1';
 // Dev tools (jumping between beats, the demo answers, the ambience preview) are for building and testing the
@@ -128,14 +128,21 @@ hydrateIcons();
 // Standard journey first: Beginner only adds help on top of it, Advanced only takes it away.
 // The player can always ask for more help (Settings -> Help); that is recorded on the case record.
 const LEVELS = {
-  beginner: {label: 'More help', deskLabels: 'next', whisper: true, nextButton: true, idleNudge: 45, hintLimit: 0, objHints: 3, reviewNext: true, boardPulse: 'always', reportFeedback: 'which', reportTries: 5, evidenceCount: true},
-  standard: {label: 'Standard', deskLabels: 'hover', whisper: false, nextButton: true, idleNudge: 120, hintLimit: 0, objHints: 2, reviewNext: false, boardPulse: 'afterMiss', reportFeedback: 'count', reportTries: 3, evidenceCount: false},
-  advanced: {label: 'Less help', deskLabels: 'hover', whisper: false, nextButton: false, idleNudge: 0, hintLimit: 3, objHints: 0, reviewNext: false, boardPulse: 'never', reportFeedback: 'pass', reportTries: 2, evidenceCount: false}};
+  beginner: {label: 'More help', hintStart: 1, deskLabels: 'next', whisper: true, nextButton: true, idleNudge: 45, hintLimit: 0, objHints: 3, reviewNext: true, boardPulse: 'always', reportFeedback: 'which', reportTries: 5, evidenceCount: true},
+  standard: {label: 'Standard', hintStart: 0, deskLabels: 'hover', whisper: false, nextButton: true, idleNudge: 120, hintLimit: 0, objHints: 2, reviewNext: false, boardPulse: 'afterMiss', reportFeedback: 'count', reportTries: 3, evidenceCount: false},
+  advanced: {label: 'Less help', hintStart: -1, deskLabels: 'hover', whisper: false, nextButton: false, idleNudge: 0, hintLimit: 3, objHints: 0, reviewNext: false, boardPulse: 'never', reportFeedback: 'pass', reportTries: 2, evidenceCount: false}};
 const CASE_LEVEL = ((PACK.difficulty || {}).preset in LEVELS) ? PACK.difficulty.preset : 'standard';
 let HELP = LEVELS[CASE_LEVEL], REPORT_TRIES = HELP.reportTries;
 function applyLevel(lv) { const base = LEVELS[lv] || LEVELS[CASE_LEVEL]; HELP = Object.assign({}, base, lv === CASE_LEVEL ? (PACK.difficulty || {}).overrides || {} : {}); REPORT_TRIES = HELP.reportTries; }
 applyLevel(CASE_LEVEL);
 let LEVEL_NOW = CASE_LEVEL;
+// A deduction hint has three steps. The help level sets where a player starts (More help 1, Standard 0, Less help -1:
+// nothing until they ask), and every Hint press or wrong try on that objective moves one step further.
+function hintTier(key, lines) { if (!S) return ''; const n = ((S.hintsFor || {})[key] || 0) + ((S.missFor || {})[key] || 0);
+  const i = Math.min(lines.length - 1, (HELP.hintStart || 0) + n); return i < 0 ? '' : lines[i]; }
+function addMiss(key) { S.missFor = S.missFor || {}; S.missFor[key] = (S.missFor[key] || 0) + 1; }
+const OBJECTIVES = PACK.objectives || [{q: (PACK.objective1 || {}).q || ''}];
+function currentObjective() { if (!S || ['intro', 'handoff', 'file'].includes(S.beat) || S.solved) return -1; return !S.obj1 ? 0 : !S.real ? 1 : 2; }
 function syncLevel() { const lv = (S && S.level) || CASE_LEVEL; if (lv !== LEVEL_NOW) { LEVEL_NOW = lv; applyLevel(lv); } }
 // More help can be turned on at any time. Less help only before the case really starts, so nobody games the rank.
 function setLevel(lv) { if (!(lv in LEVELS)) return; const order = ['beginner', 'standard', 'advanced'], cur = (S.level || CASE_LEVEL);
@@ -682,10 +689,10 @@ function openObj() { const O = COPY.objective1 || {}; const o = ov(`<div class="
   <div class="chips" style="flex-direction:column;align-items:stretch">${OBJ1.o.map((t, i) => `<button data-i="${i}" style="text-align:left;border-radius:12px;padding:12px 14px;font-size:var(--ds-fs-ui)">${esc(t)}</button>`).join('')}</div><div id="ores"></div>
   ${DEV ? `<p style="margin-top:12px"><button class="demo" id="owrong">${esc(O.demoWrong || 'Demo: answer wrong')}</button> · <button class="demo" id="oright">${esc(O.demoRight || 'Demo: answer right')}</button></p>` : ''}</div>`);
   const ans = i => { const r = $('#ores');
-    if (i !== OBJ1.a) { S.obj1wrong++; SFX.buzz(); const t = O.wrong || '';
+    if (i !== OBJ1.a) { S.obj1wrong++; addMiss('obj1'); SFX.buzz(); const t = O.wrong || '';
       const hs = (O.hints || []).slice(0, HELP.objHints), hn = Math.min(hs.length, S.obj1wrong), ht = hn ? hs[hn - 1] : '';
       r.innerHTML = `<div class="res bad"><b>${esc(DET)}:</b> “${esc(t)}”${ht ? `<br><br>${icon('lightbulb')}<b>Hint ${hn} of ${hs.length}:</b> ${esc(ht)}` : ''}</div>`; ortiz('obj1_wrong'); return; }
-    S.obj1 = 1; SFX.ding(); ortiz('obj1_right'); if (O.note) note(O.note, 'ink');
+    S.obj1 = 1; SFX.ding(); ortiz('obj1_right'); if (O.note) note(O.note, 'ink'); if (OBJECTIVES[1]) note('Objective 2: ' + OBJECTIVES[1].q);
     r.innerHTML = `<div class="res good"><b>${esc(O.solvedTitle || 'Solved.')}</b><br><b>${esc(DET)}</b>: “${esc(O.solvedLine || '')}”<br><br>${esc(O.solvedNote || '')}</div><button class="btn gold" id="onext">${icon('mail-open')}${esc(O.solvedCta || 'Continue →')}</button>`;
     S.env.A = 'ready'; S.beat = 'envA'; renderSide(); $('#onext').onclick = () => { closeOv(); openEnv('A'); }; };
   $$('.chips button', o).forEach(b => b.onclick = () => { $$('.chips button', o).forEach(x => x.classList.toggle('on', x === b)); ans(+b.dataset.i); });
@@ -731,7 +738,14 @@ function pinTap(id) { S.strSel = null; if (!S.connect) { S.connect = true; S.sel
     if (BT.requiresSaved && !S.saved[BT.requiresSaved]) { renderBoard(); return toast(BT.locked || '', 3600); }
     return aha(a, b);
   }
-  if (!tied && !S.real) S.wrongStrings = (S.wrongStrings || 0) + 1;
+  // A connection the case defines confirms a fact (and may clear a suspect). It is never a miss.
+  const CN = (PACK.connections || []).find(c => (c.pairs || [c.pair]).some(pr => pr && [...pr].sort().join('+') === pair));
+  if (CN && !(S.confirmed || {})[CN.id]) {
+    if (CN.requiresSaved && !S.saved[CN.requiresSaved]) { renderBoard(); return toast(esc(CN.locked || 'Something is there. Find out a little more first.'), 4200); }
+    S.confirmed = S.confirmed || {}; S.confirmed[CN.id] = 1; if (CN.clears) { S.cleared = S.cleared || {}; S.cleared[CN.clears] = 1; }
+    const st = S.strings.find(x => [x[0], x[1]].sort().join('+') === pair); if (st) st[2] = true;
+    note(CN.fact, 'ink'); SFX.ding(); renderBoard(); save(); return toast(`${icon('check')}<b>Confirmed.</b> ${esc(CN.fact)}`, 6000); }
+  if (!tied && !S.real && !CN) { S.wrongStrings = (S.wrongStrings || 0) + 1; if (S.beat === 'realize') addMiss('obj2'); }
   if (!tied && S.beat === 'build' && !S.obj1 && !S.boardNudged && (COPY.handoff || {}).boardNudge) { S.boardNudged = true; renderBoard(); return toast(esc(DET) + ': ' + esc(COPY.handoff.boardNudge), 5200); }
   const near = (BT.near || []).find(n => [...n.pair].sort().join('+') === pair);
   if (near && !S.real) { renderBoard(); return toast(near.hint || '', 3200); }
@@ -741,16 +755,19 @@ async function aha(a, b) { S.real = true; const s = S.strings.find(s => [s[0], s
   SFX.sting(); const f = document.createElement('div'); f.className = 'flash'; document.body.appendChild(f); setTimeout(() => f.remove(), 1200); await sleep(1100);
   const H = COPY.aha || {};
   const c = document.createElement('div'); c.className = 'aha-card'; c.innerHTML = `<div class="k">${icon('star', 'fill')}${esc(H.kicker || 'Breakthrough')}</div><h2>${esc(H.title || '')}</h2><p>${esc(H.body || '')}</p><div class="q"><b>${esc(DET)}:</b> “${esc(H.line || '')}”</div><p style="font-size:var(--ds-fs-small);color:var(--ds-muted)">${esc(H.footer || '')}</p><button class="btn gold" id="ahax">${esc(H.cta || 'Continue →')}</button>`;
-  S.env.B = 'ready'; document.body.appendChild(c); ortiz('aha'); if (H.tag) S.notes = S.notes.filter(n => n.t !== H.tag); if (H.note) note(H.note, 'aha ink'); S.env.B = 'ready';
+  S.env.B = 'ready'; document.body.appendChild(c); ortiz('aha'); if (H.tag) S.notes = S.notes.filter(n => n.t !== H.tag); if (H.note) note(H.note, 'aha ink'); if (OBJECTIVES[2]) note('Objective 3: ' + OBJECTIVES[2].q); S.env.B = 'ready';
   $('#ahax').onclick = () => { c.remove(); bv.classList.remove('ahaing'); $$('.pin').forEach(p => p.classList.remove('hero')); hush(); setView('desk'); render(); }; }
 // ---------------- accusation ----------------
-const REPORT_PARTS = (PACK.report || []).length + 1;   // every question, plus the proof pick
+const REPORT_PARTS = (PACK.report || []).length + 1;
+// Items in a connection the player confirmed on the board (and the breakthrough pair once it is made).
+function confirmedItems() { const out = new Set(); for (const c of PACK.connections || []) if ((S.confirmed || {})[c.id]) (c.pairs || [c.pair]).forEach(pr => pr.forEach(x => out.add(x)));
+  if (S.real && (PACK.breakthrough || {}).pair) PACK.breakthrough.pair.forEach(x => out.add(x)); return out; }   // every question, plus the proof pick
 function openReport() { const pins = Object.keys(S.board).concat(Object.keys(S.pulled).filter(id => IT[id] && IT[id].rec && !S.board[id])); S.rep.proof = S.rep.proof || [];
   const draw = () => { const left = REPORT_TRIES - S.tries;
     o.querySelector('.report').innerHTML = `<h2>${esc(REPORTC.title || 'Report')}</h2><div class="sub">${esc((HELP.reportFeedback === 'which' ? REPORTC.subWhich : HELP.reportFeedback === 'pass' ? REPORTC.subPass : '') || REPORTC.sub || '')}</div>
     <div class="tries">Report attempts: ${Array.from({length: REPORT_TRIES}, (_, i) => `<i class="${i < S.tries ? 'x' : ''}"></i>`).join('')} <span class="left">${left} left</span></div>
     ${REPORT.map(q => `<div class="q"><b>${q.l}</b><div class="chips" data-k="${q.k}">${q.o.map(([v, t]) => `<button data-v="${v}" class="${S.rep[q.k] === v ? 'on' : ''}">${q.o === SUS ? `<img src="${A['p_' + v]}" alt="">` : ''}${esc(t)}</button>`).join('')}</div></div>`).join('')}
-    <div class="q"><b>Pick the 3 pieces of evidence that prove it</b><div class="chips" data-k="proof">${pins.map(v => { const face = IT[v] && IT[v].face && A[IT[v].face]; return `<button data-v="${v}" class="${S.rep.proof.includes(v) ? 'on' : ''}">${face ? `<img src="${A[IT[v].face]}" alt="">` : ''}${esc((BP[v] || [0, 0, 0, IT[v].n])[3])}</button>`; }).join('')}</div></div>
+    <div class="q"><b>Pick the 3 pieces of evidence that prove it</b>${confirmedItems().size ? ` <span class="confkey">${icon('check')} confirmed on your board</span>` : ''}<div class="chips" data-k="proof">${pins.map(v => { const face = IT[v] && IT[v].face && A[IT[v].face]; const conf = confirmedItems().has(v); return `<button data-v="${v}" class="${S.rep.proof.includes(v) ? 'on' : ''}${conf ? ' conf' : ''}"${conf ? ' title="Confirmed on your board"' : ''}>${face ? `<img src="${A[IT[v].face]}" alt="">` : ''}${esc((BP[v] || [0, 0, 0, IT[v].n])[3])}${conf ? icon('check', 'confd') : ''}</button>`; }).join('')}</div></div>
     <div id="rres"></div><div class="rfoot"><button class="btn" id="send">${icon('send') + esc(REPORTC.send || 'Send report')}</button>${DEV ? `<button class="demo" id="dw">Demo: fill a wrong report</button><button class="demo" id="dr">Demo: fill the right report</button>${S.tries ? '<button class="demo" id="d3">Demo: use up all attempts</button>' : ''}` : ''}</div>`;
     $$('.chips', o).forEach(ch => ch.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = ch.dataset.k, v = b.dataset.v; SFX.click();
       if (k === 'proof') { const p = S.rep.proof; p.includes(v) ? p.splice(p.indexOf(v), 1) : (p.length < 3 ? p.push(v) : toast('Pick 3. Tap one to remove it first.')); } else S.rep[k] = v; draw(); });
@@ -762,7 +779,7 @@ function openReport() { const pins = Object.keys(S.board).concat(Object.keys(S.p
   const send = () => { const miss = REPORT.filter(q => !S.rep[q.k]); if (miss.length || S.rep.proof.length < 3) { SFX.buzz(); return toast('Fill every blank and pick 3 pieces of evidence first.'); }
     const okProof = S.rep.proof.filter(p => PROOF_OK.includes(p)).length >= 2; const right = REPORT.filter(q => S.rep[q.k] === q.a).length + (okProof ? 1 : 0);
     if (right === REPORT_PARTS) { S.solved = true; SFX.ding(); closeOv(); return reveal(); }
-    S.tries++; S.hints++; SFX.buzz(); const first = REPORT.find(q => S.rep[q.k] !== q.a); const push = first ? first.push : (REPORTC.fallbackPush || 'Your evidence does not prove it.');
+    S.tries++; S.hints++; addMiss('obj3'); SFX.buzz(); const first = REPORT.find(q => S.rep[q.k] !== q.a); const push = first ? first.push : (REPORTC.fallbackPush || 'Your evidence does not prove it.');
     const last = S.tries >= REPORT_TRIES, wrongParts = REPORT.filter(q => S.rep[q.k] !== q.a).map(q => q.l).concat(okProof ? [] : [REPORTC.proofLabel || 'The evidence']);
     const verdict = HELP.reportFeedback === 'which' ? `<b>Not yet. Look again at:</b> ${wrongParts.map(esc).join(' · ')}` : HELP.reportFeedback === 'pass' ? `<b>Not accepted.</b>` : `<b>${right} of ${REPORT_PARTS} parts are right.</b>`;
     draw(); $('#rres').innerHTML = `<div class="res bad">${verdict} ${esc(REPORTC.rejected || '')}${HELP.reportFeedback === 'pass' ? '' : `<br><b>${esc(DET)}:</b> “${esc(push)}”`}${last ? '<br><br>That was your last attempt.' : HELP.reportFeedback === 'pass' ? '<br>The case stays open.' : `<br>${icon('lightbulb')}That line is your hint. The case stays open.`}</div>${last ? `<button class="btn red" id="sf">${esc(REPORTC.closeCase || 'Close the case →')}</button>` : ''}`;
@@ -805,7 +822,7 @@ function rankCard() { const K = COPY.rank || {};
   const shelf = (K.shelf || []).map((s, i) => `<div${i === 0 ? ' class="f"' : ''}>${esc(s[0])}<br>${esc(s[1])}</div>`).join('');
   scene(`<div class="kick">${esc(K.kicker || 'Case record · filed')}</div><div class="rank"><div><h1>${esc(CASE.title.replace(/\n/g, ' '))}</h1><p class="lead">${esc(S.assisted ? (K.assisted || '') : (K.solved || ''))}</p>
     <div class="shelf">${shelf}</div></div>
-    <div><div class="stat"><span>Rank</span><b>${esc(rank)}</b></div><div class="stat"><span>Time since you opened the case</span><b>${mins} min</b></div><div class="stat"><span>Wrong answers / reports</span><b>${S.obj1wrong} / ${S.tries}</b></div><div class="stat"><span>Objectives solved</span><b>${[S.obj1, S.real, S.solved].filter(Boolean).length} of 3</b></div><div class="stat"><span>Help level</span><b>${esc(S.helped ? LEVELS.beginner.label : LEVELS[(S.level || CASE_LEVEL)].label)}</b></div><div class="stat"><span>Evidence taken out</span><b>${got} of ${total}</b></div>
+    <div><div class="stat"><span>Rank</span><b>${esc(rank)}</b></div><div class="stat"><span>Time since you opened the case</span><b>${mins} min</b></div><div class="stat"><span>Wrong answers / reports</span><b>${S.obj1wrong} / ${S.tries}</b></div><div class="stat"><span>Facts you confirmed on the board</span><b>${Object.keys(S.confirmed || {}).length + (S.real ? 1 : 0)} of ${(PACK.connections || []).length + 1}</b></div><div class="stat"><span>Objectives solved</span><b>${[S.obj1, S.real, S.solved].filter(Boolean).length} of 3</b></div><div class="stat"><span>Help level</span><b>${esc(S.helped ? LEVELS.beginner.label : LEVELS[(S.level || CASE_LEVEL)].label)}</b></div><div class="stat"><span>Evidence taken out</span><b>${got} of ${total}</b></div>
     <div class="row" style="margin-top:20px"><button class="btn gold" id="bk">Back to my desk</button><button class="btn" id="again" style="background:var(--ds-scene-raised)">↺ Play the journey again</button></div></div></div>`);
   $('#bk').onclick = () => { unscene(); toast(mealFor(amb()) === 'takeout' ? 'A clean desk. The takeout\'s still warm.' : 'A clean desk. Coffee\'s still hot.'); }; $('#again').onclick = () => { unscene(); clearSave(); jump('intro'); }; }
 // ---------------- next step / side ----------------
@@ -814,7 +831,7 @@ function rankCard() { const K = COPY.rank || {};
 // -> steps(G). G exposes only what a hint needs, so a case cannot reach inside
 // the player.
 const CASE_API = {
-  get S() { return S; }, get IT() { return IT; }, get OBJ1() { return OBJ1; }, get SRC() { return SRC; },
+  get S() { return S; }, get IT() { return IT; }, tier: hintTier, get OBJ1() { return OBJ1; }, get SRC() { return SRC; },
   openFolder, deskClick, openPlayer, openObj, openEnv, openReport, fileStep, rankCard,
   setView, renderBoard, pulledFrom, nextReviewId
 };
@@ -822,7 +839,8 @@ function nextStep() { return PACK.steps(CASE_API); }
 function renderSide() { const ns = nextStep(); const a = amb(), ph = AMB[a];
   const st = S.filed ? 'Filed' : S.solved ? 'Solved' : S.beat === 'intro' ? 'New' : 'Open';
   $('#day').innerHTML = `${icon(ph[0], 'phase')}Case ${PACK.number || ''} · ${st}<small title="Desk ambience follows your real clock">${ph[1]} · ${new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})}${AMB_PREVIEW ? ' (preview)' : ''}</small>`;
-  $('#next').innerHTML = `<span class="k">${esc(DET)}</span><h3>${esc(ns.t)}</h3><p>${esc(ns.p)}</p>${ns.go && HELP.nextButton ? `<button class="btn gold" id="nsb">${esc(ns.btn || 'Go')}</button>` : ''}`; const nb = $('#nsb'); if (nb) nb.onclick = ns.go; renderWhisper(ns);
+  const oi = currentObjective(), O = ns.deduce && oi >= 0 ? OBJECTIVES[oi] : null;
+  $('#next').innerHTML = `<span class="k">${esc(DET)}</span>${O ? `<div class="objq"><small>Objective ${oi + 1} of ${OBJECTIVES.length}</small><h3>${esc(O.q)}</h3></div>${ns.p ? `<p class="hintline">${icon('lightbulb')}${esc(ns.p)}</p>` : ''}` : `<h3>${esc(ns.t)}</h3><p>${esc(ns.p)}</p>`}${ns.go && HELP.nextButton ? `<button class="btn gold" id="nsb">${esc(ns.btn || 'Go')}</button>` : ''}`; const nb = $('#nsb'); if (nb) nb.onclick = ns.go; renderWhisper(ns);
   const tot = Object.values(SRC).reduce((n, a) => n + a.length, 0), got = Object.keys(S.pulled).length;
   // Objectives are the one progress unit: a breakthrough is the moment an objective is solved, not a second counter.
   const ob = [S.obj1, S.real, S.solved];
@@ -848,7 +866,9 @@ $('#cutb').onclick = () => cutThread();
 $('#board').onclick = e => { if (window.__jpPan) return; if (e.target.closest('.pin') || e.target.closest('.thread')) return; if (!S.strSel) return; S.strSel = null; renderBoard(); };
 paintVol();
 $('#hintb').onclick = () => { if (HELP.hintLimit && S.hints >= HELP.hintLimit) return toast(`${esc(DET)}: You've had your ${HELP.hintLimit} hints on this one. Trust your board.`, 3600);
-  S.hints++; const ns = nextStep(); const left = HELP.hintLimit ? ` (${HELP.hintLimit - S.hints} left)` : ''; toast(esc(DET) + ': ' + (ns.w || ns.p) + left, 4200); };
+  S.hints++; let ns = nextStep();
+  if (ns.key) { const before = ns.hint; S.hintsFor = S.hintsFor || {}; S.hintsFor[ns.key] = (S.hintsFor[ns.key] || 0) + 1; ns = nextStep(); if (ns.hint === before && before) { S.hintsFor[ns.key]--; } render(); }
+  const left = HELP.hintLimit ? ` (${HELP.hintLimit - S.hints} left)` : ''; toast(esc(DET) + ': ' + esc(ns.hint || ns.w || ns.p || 'Keep going through what you have.') + left, 5200); };
 $('#dzb').onclick = () => { const dz = $('#dz'); dz.hidden = !dz.hidden; $('#dzb').setAttribute('aria-expanded', String(!dz.hidden)); };
 $$('#dz [data-theme]').forEach(b => b.onclick = () => { S.theme = b.dataset.theme; localStorage.setItem('jp-theme', S.theme); prevSet = new Set(deskSet()); render(); });
 $('#todrow').innerHTML = `<button data-p="">${icon('clock')}My clock</button>` + Object.keys(AMB).map(p => `<button data-p="${p}">${icon(AMB[p][0])}${AMB[p][1]}</button>`).join(''); $$('#todrow button').forEach(b => b.onclick = () => setAmb(b.dataset.p));
@@ -916,7 +936,7 @@ function jump(b) {
 // Developer scrubber so someone can walk the whole journey and feel where it is rough.
 // Not a player feature. The hash is already the beat jumper (#accuse and the rest), so the
 // gate is the query string preview=1. save() and clearSave() no-op while PREVIEW is set,
-// and boot does not call loadSave(), so the real playthrough in jp-save-v2 is left alone.
+// and boot does not call loadSave(), so the real playthrough in jp-save-v3 is left alone.
 // Reload without the query and the saved game behaves as before.
 const PREVIEW_DWELL = 4000;
 
@@ -1209,7 +1229,7 @@ let lastAmb = clockAmb();
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); hush(); previewPause(); } else { lastAmb = clockAmb(); render(); } });
 window.addEventListener('pagehide', save);
 setInterval(() => { const a = clockAmb(); if (a !== lastAmb) { lastAmb = a; if (!AMB_PREVIEW) render(); } else if (!document.hidden) renderSide(); }, 60000);
-// boot: ?preview=1 is the developer scrubber and does not resume jp-save-v2.
+// boot: ?preview=1 is the developer scrubber and does not resume jp-save-v3.
 // Otherwise a #beat hash jumps (prototype), else resume a save, else start fresh.
 render();
 if (PREVIEW) initPreview();
